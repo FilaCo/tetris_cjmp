@@ -1,5 +1,5 @@
 [workspace]
-members = ["shared"]
+members = ["tetris"]
 build-members = []
 test-members = []
 compile-option = ""

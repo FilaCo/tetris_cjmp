@@ -1,2 +1,2 @@
 features {os.ios}
-package shared
+package tetris

@@ -1,6 +1,6 @@
 @NonProduct
 features {}
-package shared
+package tetris
 
 enum Tetromino {
     | I

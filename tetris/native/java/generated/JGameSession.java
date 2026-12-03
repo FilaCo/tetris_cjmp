@@ -10,7 +10,7 @@ import cangjie.lang.internal.$$NativeConstructorMarker;
 
 public class JGameSession {
     static {
-        loadLibrary("shared");
+        loadLibrary("tetris");
     }
 
     private long $rid;

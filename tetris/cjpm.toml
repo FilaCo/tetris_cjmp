@@ -1,6 +1,6 @@
 [package]
 cjc-version = "1.3.0"
-name = "shared"
+name = "tetris"
 organization = ""
 description = "nothing here"
 version = "0.1.0"
@@ -15,8 +15,8 @@ always-enabled-features = ["os.android"]
 # uncomment for ios development
 # always-enabled-features = ["os.ios"]
 
-[package.package-configuration.shared]
-compile-option = "--objc-interop-output-dir=shared/native/objc/generated --output-javagen-dir=shared/native/java/generated"
+[package.package-configuration.tetris]
+compile-option = "--objc-interop-output-dir=tetris/native/objc/generated --output-javagen-dir=tetris/native/java/generated"
 
 [dependencies]
 

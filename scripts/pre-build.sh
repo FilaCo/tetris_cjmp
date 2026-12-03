@@ -14,7 +14,7 @@ copy_interop_modules() {
 }
 
 generate_android_mirrors() (
-    local binding="$WORKSPACE_ROOT/shared/src/android/binding"
+    local binding="$WORKSPACE_ROOT/tetris/src/android/binding"
     if compgen -G "$binding/*.cj" > /dev/null; then
         return
     fi
@@ -29,14 +29,14 @@ generate_android_mirrors() (
     staging=$(mktemp -d "$WORKSPACE_ROOT/target/$target/android-mirrors.XXXXXX")
     trap 'rm -rf "$staging"' EXIT
     local -a mirror_classes=(android.view.View)
-    java -Dpackage.mode=true -Dpackage.name=shared.binding -Dgen.closure.depth=0 \
+    java -Dpackage.mode=true -Dpackage.name=tetris.binding -Dgen.closure.depth=0 \
         -jar "$CANGJIE_HOME/tools/bin/java-mirror-gen.jar" \
         --boot-class-path "$android_jar" --class-path "$android_jar" \
         -d "$staging" "${mirror_classes[@]}"
 
-    local sources="$staging/shared/binding/src"
+    local sources="$staging/tetris/binding/src"
     if ! compgen -G "$sources/*.cj" > /dev/null; then
-        echo "Mirror generator produced no shared.binding sources" >&2
+        echo "Mirror generator produced no tetris.binding sources" >&2
         return 1
     fi
 

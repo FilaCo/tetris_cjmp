@@ -1,5 +1,5 @@
 features {os.android}
-package shared
+package tetris
 
 import java.lang.*
 
