@@ -12,3 +12,6 @@ script-dir = ""
 
 [profile]
 experimental = true
+
+[profile.build.lto]
+level = "full"
