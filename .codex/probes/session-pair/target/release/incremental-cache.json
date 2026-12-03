@@ -1,0 +1,50 @@
+{
+  "read~probe|./src/common/nonproduct": {
+    "value": "/home/filaco/Projects/tetris_cjmp/.codex/probes/session-pair/src/common",
+    "inputHash": 0,
+    "outputHash": 3155947217316495145
+  },
+  "compile~probe|x86_64-unknown-linux-gnu|false|false|static|./src/android/product": {
+    "value": [
+      {
+        "path": "/home/filaco/Projects/tetris_cjmp/.codex/probes/session-pair/target/release/probe/./src/android/product/libprobe.a",
+        "checkKind": "check-exists"
+      },
+      {
+        "path": "/home/filaco/Projects/tetris_cjmp/.codex/probes/session-pair/target/release/probe/./src/android/product/probe.cjo",
+        "checkKind": "check-timestamp"
+      }
+    ],
+    "inputHash": 2257295686465571013,
+    "outputHash": -5189840282512496330
+  },
+  "options~probe|x86_64-unknown-linux-gnu|false|false|./src/android/product": {
+    "value": 8207530477510304695,
+    "inputHash": 0,
+    "outputHash": 8207530477510304695
+  },
+  "read~probe|./src/android/product": {
+    "value": "/home/filaco/Projects/tetris_cjmp/.codex/probes/session-pair/src/android",
+    "inputHash": 0,
+    "outputHash": 3155947217316495145
+  },
+  "compile~probe|x86_64-unknown-linux-gnu|false|false|chir|./src/common/nonproduct": {
+    "value": [
+      {
+        "path": "/home/filaco/Projects/tetris_cjmp/.codex/probes/session-pair/target/release/probe/./src/common/nonproduct/probe.chir",
+        "checkKind": "check-timestamp"
+      },
+      {
+        "path": "/home/filaco/Projects/tetris_cjmp/.codex/probes/session-pair/target/release/probe/./src/common/nonproduct/probe.cjo",
+        "checkKind": "check-timestamp"
+      }
+    ],
+    "inputHash": 2106307121959888275,
+    "outputHash": 145988025788278298
+  },
+  "options~probe|x86_64-unknown-linux-gnu|false|false|./src/common/nonproduct": {
+    "value": -4306800244098925572,
+    "inputHash": 0,
+    "outputHash": -4306800244098925572
+  }
+}

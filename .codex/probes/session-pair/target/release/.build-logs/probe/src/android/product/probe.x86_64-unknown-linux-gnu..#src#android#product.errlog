@@ -1,0 +1,9 @@
+[33mwarning[0m: unused function:'newGame'
+ [36m==>[0m /home/filaco/Projects/tetris_cjmp/.codex/probes/session-pair/src/android/session.cj:5:5:
+  [36m| [0m
+[36m5[0m [36m| [0m    specific func newGame(): Unit {}[0m
+  [36m| [0m    [33m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unused function[0m
+  [36m| [0m
+  [36m#[0m [0mnote[0m: this warning can be suppressed by setting the compiler option `-Woff unused`
+
+1 warning generated, 1 warning printed.

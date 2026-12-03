@@ -1,14 +1,15 @@
 features {os.android}
 package shared
 
-import java.lang.JObject
+import java.lang.*
 
-@Java["dev.filaco.tetris.GameSession"]
+@Java["java.dev.filaco.tetris.GameSession"]
 public class JGameSession <: JObject {
+    private let inner: GameSession
+
     public init() {
-        this(GameSession())
+        inner = GameSession()
     }
-    private JGameSession(private let inner: GameSession) {}
 
     public func newGame(): Unit {
         inner.newGame()
@@ -18,16 +19,22 @@ public class JGameSession <: JObject {
         inner.apply(GameAction.from(action))
     }
 
-    public func advance(elapsedMs: Float32): Unit {
-        inner.apply(Duration.milliseconds(elapsedMs))
+    public func advance(elapsedMs: Float64): Unit {
+        inner.advance(Duration.millisecond * elapsedMs)
     }
 }
 
-private static const GAME_ACTIONS =
-    [MoveLeft, MoveRight, RotateCw, SoftDrop, HardDrop, Pause, Resume]
-
 extend GameAction {
     static func from(raw: Int8): GameAction {
-        GAME_ACTIONS[raw]
+        match (raw) {
+            case 0 => MoveLeft
+            case 1 => MoveRight
+            case 2 => RotateCw
+            case 3 => SoftDrop
+            case 4 => HardDrop
+            case 5 => Pause
+            case 6 => Resume
+            case _ => throw IllegalArgumentException("expected 0 <= action <= 6, got: ${raw}")
+        }
     }
 }

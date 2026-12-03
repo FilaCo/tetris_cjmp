@@ -10,6 +10,10 @@ output-type = "static"
 compile-option = ""
 override-compile-option = ""
 link-option = ""
+# uncomment for android development
+always-enabled-features = ["os.android"]
+# uncomment for ios development
+# always-enabled-features = ["os.ios"]
 
 [package.package-configuration.shared]
 compile-option = "--objc-interop-output-dir=shared/native/objc/generated --output-javagen-dir=shared/native/java/generated"
