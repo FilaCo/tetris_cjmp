@@ -1,0 +1,14 @@
+[workspace]
+members = ["shared"]
+build-members = []
+test-members = []
+compile-option = ""
+override-compile-option = ""
+link-option = ""
+target-dir = ""
+script-dir = ""
+
+[dependencies]
+
+[profile]
+experimental = true

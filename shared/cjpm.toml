@@ -1,0 +1,53 @@
+[package]
+cjc-version = "1.3.0"
+name = "shared"
+organization = ""
+description = "nothing here"
+version = "0.1.0"
+target-dir = ""
+script-dir = ""
+output-type = "static"
+compile-option = ""
+override-compile-option = ""
+link-option = ""
+
+[dependencies]
+
+[profile]
+experimental = true
+
+[profile.build.lto]
+level = "full"
+
+[[source-set]]
+name = "common"
+src-dir = "./src/common"
+features = []
+
+[[source-set]]
+name = "android"
+src-dir = "./src/android"
+features = ["os.android"]
+
+[[source-set]]
+name = "ios"
+src-dir = "./src/ios"
+features = ["os.ios"]
+
+[target.aarch64-apple-ios.bin-dependencies]
+path-option = ["../target/aarch64-apple-ios/interop/objc"]
+
+[target.aarch64-apple-ios.release]
+compile-option = "-O1"
+
+[target.aarch64-apple-ios-simulator.bin-dependencies]
+path-option = ["../target/aarch64-apple-ios-simulator/interop/objc"]
+
+[target.aarch64-apple-ios-simulator.release]
+compile-option = "-O1"
+
+[target.aarch64-linux-android24.bin-dependencies]
+path-option = ["../target/aarch64-linux-android24/interop/java"]
+
+[target.aarch64-linux-android24.release]
+compile-option = "-O1"
