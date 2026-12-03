@@ -1,2 +1,5 @@
+# cjpm
 build-script-cache
 /target
+
+*.log

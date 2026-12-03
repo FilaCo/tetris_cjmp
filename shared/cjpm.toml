@@ -11,6 +11,9 @@ compile-option = ""
 override-compile-option = ""
 link-option = ""
 
+[package.package-configuration.shared]
+compile-option = "--objc-interop-output-dir=shared/native/objc/generated --output-javagen-dir=shared/native/java/generated"
+
 [dependencies]
 
 [profile]

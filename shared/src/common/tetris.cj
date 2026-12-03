@@ -10,15 +10,16 @@ enum Tetromino {
     | Z
     | J
     | L
+    | Empty
 }
 
 class Tetris {
     private static const WIDTH = 10
     private static const HEIGHT = 20
 
-    public init() {
-        this(Array(WIDTH * HEIGHT, repeat: false))
+    init() {
+        this(Array(WIDTH * HEIGHT, repeat: Empty))
     }
 
-    private Tetris(private let board: Array<Bool>) {}
+    private Tetris(private let cells: Array<Tetromino>) {}
 }

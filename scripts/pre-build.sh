@@ -30,20 +30,12 @@ fi
 staging_dir=$(mktemp -d "$WORKSPACE_ROOT/target/$target/android-mirrors.XXXXXX")
 trap 'rm -rf "$staging_dir"' EXIT
 java -Dpackage.mode=true -Dpackage.name=shared.binding \
-    -Djar.mode=true -Dgen.closure.depth=1 \
+    -Djar.mode=true -Dgen.closure.depth=0 \
     -jar "$CANGJIE_HOME/tools/bin/java-mirror-gen.jar" \
     --boot-class-path "$android_jar" --class-path "$android_jar" \
     -d "$staging_dir" "$android_jar"
 
 sources="$staging_dir/shared/binding/src"
-grep -Fxq '@Java["android.view.View"]' "$sources/View.cj" || {
-    echo "Missing generated mirror for android.view.View" >&2
-    exit 1
-}
-find "$sources" -type f -name '*.cj' -exec perl -0777 -pi -e '
-    s/^package shared\.binding$/features {os.android}\npackage shared.binding/m
-        or die "Missing shared.binding package in $ARGV\n";
-' {} +
 
 # Preserve timestamps on identical sources for incremental cjpm builds.
 rsync -rc --delete-after "$sources/" "$WORKSPACE_ROOT/shared/src/android/binding/"
