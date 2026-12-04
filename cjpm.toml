@@ -1,8 +1,8 @@
 [workspace]
-members = ["tetris"]
+members = ["tetris", "tetris_android", "tetris_ios"]
 build-members = []
 test-members = []
-compile-option = ""
+compile-option = "-Woff unused"
 override-compile-option = ""
 link-option = ""
 target-dir = ""
@@ -10,9 +10,5 @@ script-dir = ""
 
 [dependencies]
 
-[profile]
-experimental = true
+[profile.build]
 incremental = true
-
-[profile.build.lto]
-level = "full"

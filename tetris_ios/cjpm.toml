@@ -1,0 +1,33 @@
+[package]
+cjc-version = "1.3.0"
+name = "tetris_ios"
+organization = ""
+description = "nothing here"
+version = "0.1.0"
+target-dir = ""
+script-dir = ""
+output-type = "static"
+compile-option = "-Woff unused"
+override-compile-option = ""
+link-option = ""
+
+[package.package-configuration.tetris_ios]
+compile-option = "--objc-interop-output-dir=../target/generated/objc"
+combine-all-deps = true
+
+[dependencies]
+tetris = { path = "../tetris" }
+
+[profile]
+experimental = true
+[profile.build]
+incremental = true
+[profile.build.lto]
+level = "full"
+keep-pkg-visibility = ["tetris_ios"]
+
+[target.aarch64-apple-ios.bin-dependencies]
+path-option = ["../target/interop/objc"]
+
+[target.aarch64-apple-ios-simulator.bin-dependencies]
+path-option = ["../target/interop/objc"]
