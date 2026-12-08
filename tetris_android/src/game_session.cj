@@ -5,7 +5,7 @@ import tetris.{GameAction, GameSession}
 
 @Java["dev.filaco.tetris.GameSession"]
 public class JGameSession <: JObject {
-    private let inner: GameSession
+    private var inner: GameSession
 
     public init() {
         inner = GameSession()

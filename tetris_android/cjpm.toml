@@ -7,7 +7,7 @@ version = "0.1.0"
 target-dir = ""
 script-dir = ""
 output-type = "dynamic"
-compile-option = "-Woff unused"
+compile-option = "-Woff unused target/java/libjava.internalFFI.a"
 override-compile-option = ""
 link-option = ""
 
@@ -20,11 +20,20 @@ tetris = { path = "../tetris" }
 
 [profile]
 experimental = true
-[profile.build]
-incremental = true
+
+# [profile.build]
+# incremental = true
+
 [profile.build.lto]
 level = "full"
 keep-pkg-visibility = ["tetris_android"]
 
+[profile.build.combined]
+tetris_android = "dynamic"
+
 [target.aarch64-linux-android24.bin-dependencies]
-path-option = ["../target/interop/java"]
+path-option = ["target/java"]
+
+[target.aarch64-linux-android24.release]
+override-compile-option = "-O2 -s --fast-math --int-overflow wrapping --static-std"
+link-option = "--gc-sections --pack-dyn-relocs=android"

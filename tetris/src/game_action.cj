@@ -1,6 +1,6 @@
 package tetris
 
-enum GameAction {
+public enum GameAction {
     | MoveLeft
     | MoveRight
     | RotateCw

@@ -282,19 +282,39 @@ struct Tetris {
         this(Array(HEIGHT, repeat: 0), ActivePiece(PieceKind.EMPTY), PieceKind.EMPTY, rnd)
     }
 
-    mut func start() {
+    mut func start(): Unit {
         rows.fill(0)
         activePiece = ActivePiece(getNextPieceKind(), row: 0, col: 5)
         nextPieceKind = getNextPieceKind()
     }
 
-    func rotateCw() {}
+    mut func tryMoveLeft(): Bool {
+        if (!fits(activePiece.computeMask(), row: activePiece.row, col: activePiece.col)) {
+            return false
+        }
+
+        activePiece.col--
+        true
+    }
+
+    mut func tryMoveRight(): Bool {
+        if (!fits(activePiece.computeMask(), row: activePiece.row, col: activePiece.col)) {
+            return false
+        }
+
+        activePiece.col++
+        true
+    }
+
+    mut func stepDown() {}
+
+    mut func hardDrop() {}
 
     private func getNextPieceKind(): PieceKind {
         PieceKind(tetromino: (rnd.nextUInt8(7) + 1))
     }
 
-    private func fits(mask: UInt16, row: Int8, col: Int8): Bool {
+    private func fits(mask: UInt16, row!: Int8, col!: Int8): Bool {
         if (mask == 0) {
             return false
         }

@@ -1,9 +1,17 @@
 package tetris
 
-class GameSession {
-    func newGame(): Unit {}
+public struct GameSession {
+    public init() {
+        this(Tetris())
+    }
 
-    func apply(action: GameAction): Unit {}
+    private GameSession(private var model: Tetris) {}
 
-    func advance(elapsed: Duration): Unit {}
+    public mut func newGame(): Unit {
+        model.start()
+    }
+
+    public mut func apply(action: GameAction): Unit {}
+
+    public mut func advance(elapsed: Duration): Unit {}
 }
