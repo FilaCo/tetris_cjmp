@@ -12,7 +12,7 @@ override-compile-option = ""
 link-option = ""
 
 [package.package-configuration.tetris_android]
-compile-option = "--output-javagen-dir=target/generated/java"
+compile-option = "--output-javagen-dir=${TETRIS_JAVA_INTEROP_OUTPUT_DIR}"
 combine-all-deps = true
 
 [dependencies]
