@@ -24,3 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Tetris"
 include(":app")
+include(":tetris_cj")
