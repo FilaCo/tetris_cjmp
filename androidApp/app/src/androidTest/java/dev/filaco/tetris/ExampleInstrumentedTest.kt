@@ -21,4 +21,9 @@ class ExampleInstrumentedTest {
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
         assertEquals("dev.filaco.tetris", appContext.packageName)
     }
+
+    @Test
+    fun callNewGame() {
+        JGameSession().newGame()
+    }
 }

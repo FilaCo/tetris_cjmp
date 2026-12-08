@@ -18,6 +18,8 @@ android {
     ndkVersion = libs.versions.ndk.get()
 }
 
+val cangjieHomeProvider = providers.environmentVariable("CANGJIE_HOME").orElse(providers.gradleProperty("cangjieHome"))
+
 abstract class BuildCangjie: Exec() {
     @get:OutputDirectory
     abstract  val generatedJava: DirectoryProperty
@@ -25,6 +27,10 @@ abstract class BuildCangjie: Exec() {
     abstract val llvmNdkPath: Property<String>
     @get:Input
     abstract val androidSdkPath: Property<String>
+    @get:OutputDirectory
+    abstract val generatedJniLibs: DirectoryProperty
+    @get:Input
+    abstract val cangjieHome: Property<String>
 
     override fun exec() {
         val dir = generatedJava.get().asFile
@@ -41,8 +47,24 @@ abstract class BuildCangjie: Exec() {
                 .joinToString(File.pathSeparator),
         )
         environment("ANDROID_HOME", androidSdkPath.get())
+        environment("CANGJIE_HOME", cangjieHome.get())
 
         super.exec()
+
+        val runtimeDir = File(cangjieHome.get(), "runtime/lib/linux_android_aarch64_cjnative")
+        val nativeLibraries = listOf(
+            workingDir.resolve("target/aarch64-linux-android24/release/tetris_android/libtetris_android.so"),
+            runtimeDir.resolve("libcangjie-runtime.so"),
+            runtimeDir.resolve("libboundscheck.so"),
+            llvmNdk.resolve("sysroot/usr/lib/aarch64-linux-android/libc++_shared.so"),
+        )
+
+        val abiDir = generatedJniLibs.get().dir("arm64-v8a").asFile
+        abiDir.mkdirs()
+
+        for (library in nativeLibraries) {
+            library.copyTo(abiDir.resolve(library.name), overwrite = true)
+        }
     }
 }
 
@@ -65,6 +87,7 @@ androidComponents {
             workingDir(rootProject.file("../tetris_android"))
             llvmNdkPath.set(llvmNdkPathProvider)
             androidSdkPath.set(androidSdkPathProvider)
+            cangjieHome.set(cangjieHomeProvider)
 
             commandLine("cjpm", "build", "--target", "aarch64-linux-android24")
 
@@ -80,5 +103,13 @@ androidComponents {
             buildCangjie,
             BuildCangjie::generatedJava,
         )
+        variant.sources.jniLibs?.addGeneratedSourceDirectory(
+            buildCangjie,
+            BuildCangjie::generatedJniLibs,
+        )
     }
+}
+
+dependencies {
+    implementation(files(cangjieHomeProvider.map { "$it/lib/library-loader.jar" }))
 }
