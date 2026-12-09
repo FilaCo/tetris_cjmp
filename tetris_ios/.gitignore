@@ -1,0 +1,6 @@
+# cjpm
+/build-script-cache
+/target
+
+# ObjC Foundation.h bindings
+src/foundation

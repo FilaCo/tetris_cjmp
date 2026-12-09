@@ -1,6 +1,6 @@
 # cjpm
-build-script-cache
-target
+/build-script-cache
+/target
 
 *.log
 

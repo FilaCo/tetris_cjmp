@@ -10,13 +10,10 @@ copy_interop_libs() {
     dest="$PROJECT_ROOT/target/objc"
     local cjMods
     cjMods="$(cjmods_for "$TARGET_TRIPLE")"
-    local cjLibs
-    cjLibs="$(cjlibs_for "$TARGET_TRIPLE")"
 
     mkdir -p "$dest"
 
     cp "$cjMods"/objc.* "$dest/"
-    cp "$cjLibs"/libobjc.internalFFI.a "$dest/"
 }
 
 generate_bindings() {

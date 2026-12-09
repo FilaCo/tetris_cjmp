@@ -35,13 +35,12 @@ cjmods_for() {
 
 # Apple
 
-IOS_MIN_VERSION="${TETRIS_BUILD_IOS_MIN_VERSION:-17.0}"
-KIT_NAME="TetrisKit"
+IOS_MIN_VERSION="${TETRIS_IOS_MIN_VERSION:?set TETRIS_IOS_MIN_VERSION to the iOS min version}"
 
 sdk_for() {
     case "$1" in
-        *-ios)       echo "iphoneos" ;;
-        *-simulator) echo "iphonesimulator" ;;
+        *-ios)       echo iphoneos ;;
+        *-simulator) echo iphonesimulator ;;
         *)           return 1 ;;
     esac
 }
@@ -50,6 +49,14 @@ clang_target_triple_for() {
     case "$1" in
         aarch64-apple-ios)           echo "arm64-apple-ios$IOS_MIN_VERSION" ;;
         aarch64-apple-ios-simulator) echo "arm64-apple-ios$IOS_MIN_VERSION-simulator" ;;
+        *)                           return 1 ;;
+    esac
+}
+
+ld_platform_for() {
+    case "$1" in
+        aarch64-apple-ios)           echo ios ;;
+        aarch64-apple-ios-simulator) echo ios-simulator ;;
         *)                           return 1 ;;
     esac
 }

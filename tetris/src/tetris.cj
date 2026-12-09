@@ -286,6 +286,7 @@ struct Tetris {
         rows.fill(0)
         activePiece = ActivePiece(getNextPieceKind(), row: 0, col: 5)
         nextPieceKind = getNextPieceKind()
+        println("Hello, Cangjie!")
     }
 
     mut func tryMoveLeft(): Bool {

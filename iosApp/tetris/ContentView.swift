@@ -6,16 +6,15 @@
 //
 
 import SwiftUI
+import TetrisKit
 
 struct ContentView: View {
+    @State private var session = GameSession()
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
-        }
-        .padding()
+        Text("Тетрис")
+            .onAppear {
+                session?.newGame()
+            }
     }
 }
 

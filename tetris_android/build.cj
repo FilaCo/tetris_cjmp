@@ -7,7 +7,7 @@ main(args: Array<String>): Int64 {
     }
 }
 
-let PRE_BUILD_SCRIPT_PATH = "./scripts/pre-build.sh"
+let PRE_BUILD_SCRIPT_PATH = "scripts/pre-build.sh"
 
 @When[target == "aarch64-linux-android24"]
 let TARGET_TRIPLE = "aarch64-linux-android24"
