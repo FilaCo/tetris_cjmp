@@ -6,4 +6,4 @@
 //
 
 #import <Foundation/Foundation.h>
-#import <TetrisKit/GameSession.h>
+#import <TetrisKit/TetrisUIView.h>

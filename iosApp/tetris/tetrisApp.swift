@@ -6,12 +6,21 @@
 //
 
 import SwiftUI
+import TetrisKit
 
 @main
 struct tetrisApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            TetrisScreen()
         }
     }
+}
+
+private struct TetrisScreen: UIViewRepresentable {
+    func makeUIView(context: Context) -> TetrisUIView {
+        TetrisUIView()
+    }
+
+    func updateUIView(_ uiView: TetrisUIView, context: Context) {}
 }

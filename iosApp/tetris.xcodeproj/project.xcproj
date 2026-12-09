@@ -11,8 +11,10 @@
     ],
   },
   "files": [
-    { "path": "<PROJECT>/../tetris_ios/target/generated/GameSession.h", "target-membership": [ { "build-phase": "TetrisKit/headers", "header-role": "public" } ] },
-    { "path": "<PROJECT>/../tetris_ios/target/generated/GameSession.m", "target-membership": [ "TetrisKit/compile-sources" ] },
+    { "path": "<PROJECT>/../tetris_ios/target/generated/TetrisUIView.h", "target-membership": [ { "build-phase": "TetrisKit/headers", "header-role": "public" } ] },
+    { "path": "<PROJECT>/../tetris_ios/target/generated/TetrisUIView.m", "target-membership": [ "TetrisKit/compile-sources" ] },
+    { "path": "<PROJECT>/../tetris_ios/target/generated/GameSession.h" },
+    { "path": "<PROJECT>/../tetris_ios/target/generated/GameSession.m" },
     { "kind": "folder", "path": "tetris", "target-membership": [ "tetris" ] },
     {
       "kind": "folder",
@@ -24,17 +26,8 @@
         {
           "target": "TetrisKit",
           "public-headers": [
+            "FoundationBindings/UIView.h",
             "TetrisKit.h",
-          ],
-          "exclusions": [
-            "FoundationBindings/NSObject.h",
-            "FoundationBindings/NSString.h",
-          ],
-        }, {
-          "build-phase": "TetrisKit/compile-sources",
-          "inclusions": [
-            "FoundationBindings/NSObject.h",
-            "FoundationBindings/NSString.h",
           ],
         },
       ],
@@ -112,8 +105,8 @@
           "log-environment-variables": true,
           "output-paths": [
             "$(TETRIS_CJ_ARTIFACT)",
-            "$(TETRIS_OBJC_INTEROP_OUTPUT_DIR)/GameSession.h",
-            "$(TETRIS_OBJC_INTEROP_OUTPUT_DIR)/GameSession.m",
+            "$(TETRIS_OBJC_INTEROP_OUTPUT_DIR)/TetrisUIView.h",
+            "$(TETRIS_OBJC_INTEROP_OUTPUT_DIR)/TetrisUIView.m",
           ],
           "run-on-every-build": true,
           "shell": "/bin/sh",

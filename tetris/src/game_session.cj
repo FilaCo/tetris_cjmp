@@ -1,17 +1,17 @@
 package tetris
 
-public struct GameSession {
+public class GameSession {
     public init() {
         this(Tetris())
     }
 
-    private GameSession(private var model: Tetris) {}
+    private GameSession(private let tetris: Tetris) {}
 
-    public mut func newGame(): Unit {
-        model.start()
+    public func newGame(): Unit {
+        tetris.start()
     }
 
-    public mut func apply(action: GameAction): Unit {}
+    public func apply(action: GameAction): Unit {}
 
-    public mut func advance(elapsed: Duration): Unit {}
+    public func advance(elapsed: Duration): Unit {}
 }
