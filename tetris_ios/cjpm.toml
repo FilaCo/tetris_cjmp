@@ -7,12 +7,12 @@ version = "0.1.0"
 target-dir = ""
 script-dir = ""
 output-type = "static"
-compile-option = "-Woff unused"
+compile-option = "-Woff unused target/objc/libobjc.internalFFI.a"
 override-compile-option = ""
 link-option = ""
 
 [package.package-configuration.tetris_ios]
-compile-option = "--objc-interop-output-dir=../target/generated/objc"
+compile-option = "--objc-interop-output-dir=${TETRIS_OBJC_INTEROP_OUTPUT_DIR}"
 combine-all-deps = true
 
 [dependencies]
@@ -20,14 +20,25 @@ tetris = { path = "../tetris" }
 
 [profile]
 experimental = true
+
 [profile.build]
 incremental = true
+
 [profile.build.lto]
 level = "full"
 keep-pkg-visibility = ["tetris_ios"]
 
+[profile.build.combined]
+tetris_ios = "static"
+
 [target.aarch64-apple-ios.bin-dependencies]
-path-option = ["../target/interop/objc"]
+path-option = ["target/objc"]
+
+[target.aarch64-apple-ios.release]
+override-compile-option = "-O2 -s --fast-math --int-overflow wrapping --static-std"
 
 [target.aarch64-apple-ios-simulator.bin-dependencies]
-path-option = ["../target/interop/objc"]
+path-option = ["target/objc"]
+
+[target.aarch64-apple-ios-simulator.release]
+override-compile-option = "-O2 -s --fast-math --int-overflow wrapping --static-std"

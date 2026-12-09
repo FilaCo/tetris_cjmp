@@ -8,6 +8,11 @@ CANGJIE_HOME=${CANGJIE_HOME:?set CANGJIE_HOME to the mobile SDK}
 # cjpm doesn't tell a build script the profile.
 BUILD_PROFILES=(debug release)
 
+die() {
+    printf '%s\n' "$*" >&2
+    exit 1
+}
+
 cjslice_for() {
     local target_triple="$1"
     case "$target_triple" in
@@ -26,4 +31,25 @@ cjlibs_for() {
 cjmods_for() {
     local target_triple="$1"
     echo "$CANGJIE_HOME/modules/$(cjslice_for "$target_triple")"
+}
+
+# Apple
+
+IOS_MIN_VERSION="${TETRIS_BUILD_IOS_MIN_VERSION:-17.0}"
+KIT_NAME="TetrisKit"
+
+sdk_for() {
+    case "$1" in
+        *-ios)       echo "iphoneos" ;;
+        *-simulator) echo "iphonesimulator" ;;
+        *)           return 1 ;;
+    esac
+}
+
+clang_target_triple_for() {
+    case "$1" in
+        aarch64-apple-ios)           echo "arm64-apple-ios$IOS_MIN_VERSION" ;;
+        aarch64-apple-ios-simulator) echo "arm64-apple-ios$IOS_MIN_VERSION-simulator" ;;
+        *)                           return 1 ;;
+    esac
 }

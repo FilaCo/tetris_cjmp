@@ -1,52 +1,46 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-target=${1:?expected a mobile target triple}
+source "$(dirname "${BASH_SOURCE[0]}")/../../scripts/utils.sh"
+PROJECT_ROOT="$WORKSPACE_ROOT/tetris_ios"
+TARGET_TRIPLE=${1:?expected a mobile target triple}
 
-copy_interop_modules() {
-    local package=$1 slice=$2
-    local modules="${CANGJIE_HOME:?set CANGJIE_HOME to the mobile SDK}/modules/$slice"
-    # cjpm resolves binary modules from a directory named after their root package.
-    local dest="$WORKSPACE_ROOT/target/$target/interop/$package"
+copy_interop_libs() {
+    local dest
+    dest="$PROJECT_ROOT/target/objc"
+    local cjMods
+    cjMods="$(cjmods_for "$TARGET_TRIPLE")"
+    local cjLibs
+    cjLibs="$(cjlibs_for "$TARGET_TRIPLE")"
+
     mkdir -p "$dest"
-    cp "$modules/$package".* "$dest/"
+
+    cp "$cjMods"/objc.* "$dest/"
+    cp "$cjLibs"/libobjc.internalFFI.a "$dest/"
 }
 
-generate_android_mirrors() (
-    local binding="$WORKSPACE_ROOT/tetris_android/src/binding"
-    if compgen -G "$binding/*.cj" > /dev/null; then
-        return
-    fi
+generate_bindings() {
+    local outputPath
+    outputPath="src/foundation"
+    local objCInteropGenCfgPath
+    objCInteropGenCfgPath="$PROJECT_ROOT/target/ObjCInteropGen.toml"
+    local sdkName
+    sdkName="$(sdk_for "$TARGET_TRIPLE")"
+    local sdk
+    sdk="$(xcrun --sdk "$sdkName" --show-sdk-path)"
+    local resDir
+    resDir="$(xcrun --sdk "$sdkName" clang -print-resource-dir)"
 
-    local android_jar="${ANDROID_HOME:?set ANDROID_HOME to the Android SDK}/platforms/android-37.0/android.jar"
-    if [[ ! -f "$android_jar" ]]; then
-        echo "Missing Android platform jar: $android_jar" >&2
-        return 1
-    fi
+    sed -e "s|@SDK@|$sdk|g" -e "s|@RES_DIR@|$resDir|g" \
+        -e "s|@CLANG_TRIPLE@|$(clang_target_triple_for "$TARGET_TRIPLE")|g" \
+        -e "s|@OUTPUT_PATH@|$outputPath|g" \
+        "$WORKSPACE_ROOT/ObjCInteropGen.toml.in" > "$objCInteropGenCfgPath"
 
-    local staging
-    staging=$(mktemp -d "$WORKSPACE_ROOT/target/$target/android-mirrors.XXXXXX")
-    trap 'rm -rf "$staging"' EXIT
-    local -a mirror_classes=(android.view.View)
-    java -Dpackage.mode=true -Dpackage.name=tetris_android.binding -Dgen.closure.depth=0 \
-        -jar "$CANGJIE_HOME/tools/bin/java-mirror-gen.jar" \
-        --boot-class-path "$android_jar" --class-path "$android_jar" \
-        -d "$staging" "${mirror_classes[@]}"
+    local rc
+    rc=0
+    ObjCInteropGen "$objCInteropGenCfgPath" 2>&1 | grep -vE "unsupported feature" || rc="${PIPESTATUS[0]}"
+    return "$rc"
+}
 
-    local sources="$staging/tetris_android/binding/src"
-    if ! compgen -G "$sources/*.cj" > /dev/null; then
-        echo "Mirror generator produced no tetris_android.binding sources" >&2
-        return 1
-    fi
-
-    # Publish the complete package together so an interrupted run can be retried.
-    mv "$sources" "$staging/binding"
-    mv "$staging/binding" "$(dirname "$binding")/"
-)
-
-interop_lang=$(target_interop_lang_for "$target")
-slice=$(cangjie_slice_for "$target")
-copy_interop_modules "$interop_lang" "$slice"
-if [[ "$interop_lang" == java ]]; then
-    generate_android_mirrors
-fi
+copy_interop_libs
+generate_bindings

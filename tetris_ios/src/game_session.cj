@@ -2,10 +2,11 @@ package tetris_ios
 
 import objc.lang.*
 import tetris.{GameAction, GameSession}
+import tetris_ios.foundation.NSObject
 
 @ObjC["GameSession"]
 public class OCGameSession <: NSObject {
-    private let inner: GameSession
+    private var inner: GameSession
 
     public init() {
         inner = GameSession()

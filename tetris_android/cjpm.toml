@@ -21,8 +21,8 @@ tetris = { path = "../tetris" }
 [profile]
 experimental = true
 
-# [profile.build]
-# incremental = true
+[profile.build]
+incremental = true
 
 [profile.build.lto]
 level = "full"

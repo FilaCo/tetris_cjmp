@@ -1,0 +1,12 @@
+closure-depth = 0
+
+[sources.foundation]
+arguments = ["-target", "@CLANG_TRIPLE@", "-isysroot", "@SDK@", "-I", "@RES_DIR@/include"]
+
+paths = [
+    "@SDK@/System/Library/Frameworks/Foundation.framework/Headers/Foundation.h",
+]
+[[packages]]
+package-name = "tetris_ios.foundation"
+filters = { include = ["NSObject|NSString"] }
+output-path = "@OUTPUT_PATH@"
