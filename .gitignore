@@ -3,3 +3,6 @@ build-script-cache
 target
 
 *.log
+
+# MacOS
+.DS_Store

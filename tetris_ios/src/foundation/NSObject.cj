@@ -93,4 +93,3 @@ public foreign interface NSCoding {
 public foreign interface NSSecureCoding <: NSCoding {
     static prop supportsSecureCoding: Bool
 }
-
