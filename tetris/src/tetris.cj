@@ -284,7 +284,6 @@ class Tetris {
         rows.fill(0)
         activePiece = ActivePiece(getNextPieceKind(), row: Int8(HIDDEN_ROWS), col: 5)
         nextPieceKind = getNextPieceKind()
-        println("Hello, Cangjie!")
     }
 
     func tryMoveLeft(): Bool {

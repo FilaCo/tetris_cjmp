@@ -14,5 +14,5 @@ paths = [
 ]
 [[packages]]
 package-name = "tetris_ios.foundation"
-filters = { include = ["NSObject|NSString|UIView|UIResponder|CGRect|CGPoint|CGSize|CGFloat|UIColor|UIRectFill"] }
+filters = { include = ["NSObject|NSString|UIView|UIResponder|CGRect|CGPoint|CGSize|CGFloat|UIColor|UIRectFill|UITouch|UIEvent|NSSet"] }
 output-path = "@OUTPUT_PATH@"
