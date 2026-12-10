@@ -39,5 +39,11 @@ generate_bindings() {
     return "$rc"
 }
 
+fix_bindings() {
+    find "$PROJECT_ROOT/src/foundation" -type f -name '*.cj' -exec \
+        sed -E -i '' 's/^([[:blank:]]*)foreign[[:blank:]]+func([[:blank:]]+)/\1@ObjCMirror public func\2/' {} +
+}
+
 copy_interop_libs
 generate_bindings
+fix_bindings

@@ -11,7 +11,17 @@ public class GameSession {
         tetris.start()
     }
 
-    public func apply(action: GameAction): Unit {}
+    public func apply(action: GameAction): Unit {
+        match (action) {
+            case MoveLeft => tetris.tryMoveLeft()
+            case MoveRight => tetris.tryMoveRight()
+            case _ => ()
+        }
+    }
 
     public func advance(elapsed: Duration): Unit {}
+
+    public func snapshot(into: Array<UInt16>): Unit {
+        tetris.snapshot(into)
+    }
 }
