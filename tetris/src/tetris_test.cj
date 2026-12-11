@@ -7,7 +7,7 @@ import std.unittest.testmacro.*
 import std.unittest.mock.*
 import std.unittest.mock.mockmacro.*
 
-private const CELLS_PER_TETROMINO = 4
+const CELLS_PER_TETROMINO = 4
 private const HORIZONTAL_I_KEY = 0b001_00u8
 
 @Test

@@ -1,6 +1,8 @@
 # cjpm
 /build-script-cache
 /target
+/cov_output/
+/0-std.testrunner.gcda
 
 *.log
 
