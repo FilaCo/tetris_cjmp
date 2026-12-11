@@ -10,8 +10,7 @@ Collision checks and snapshots both need the occupied cells of a piece in a give
 
 ## Decision
 
-Store the masks in one private Array shared by every session. The index is the packed piece and rotation byte. Empty and invalid keys yield zero. Both the bit order and the visible board snapshot retain their existing formats. [Core implementation](../../tetris/src/tetris.cj)
-
+Store the masks in one private Array shared by every session. The index is the packed piece and rotation byte. Empty and invalid keys yield zero. Bit zero represents the top-left cell and each group of four bits represents a row. [Core implementation](../../tetris/src/piece.cj)
 
 Two optimized host runs (arm64 macOS, Cangjie 1.3.0-alpha.20261206001009) gave the following median times per 4,096 lookups. The ordering of match and Array changed between runs. VArray took longer in both.
 
@@ -23,4 +22,4 @@ Two optimized host runs (arm64 macOS, Cangjie 1.3.0-alpha.20261206001009) gave t
 
 ## Consequences
 
-The table groups all four orientations of each piece on one line. Lookup reads the shared array at runtime. The 32 entries require 64 bytes of element data plus one array’s storage overhead. The fixed-length VArray alternative can store those elements inline. The literal match, Array, and VArray variants are kept in the benchmark suite, with equivalence checks for all byte values. [Benchmark commands and memory measurements](../../benchmarks/README.md)
+The table groups entries by piece, with one orientation per line. Lookup reads the shared array at runtime. The 32 entries require 64 bytes of element data plus one array’s storage overhead. The fixed-length VArray alternative can store those elements inline. The literal match, Array, and VArray variants are kept in the benchmark suite, with equivalence checks for all byte values. [Lookup benchmarks](../../tetris/src/mask_lookup_test.cj) · [Heap benchmark](../../tetris/src/memory_test.cj).

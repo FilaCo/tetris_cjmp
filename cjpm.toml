@@ -9,3 +9,7 @@ target-dir = ""
 script-dir = ""
 
 [dependencies]
+
+[profile.bench.build]
+# Compile the shared test sources while keeping mock instrumentation out of benchmarks.
+mock = "runtime-error"

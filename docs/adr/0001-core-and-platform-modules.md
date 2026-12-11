@@ -8,7 +8,7 @@ Status: accepted
 
 The prototype put common, iOS, and Android source sets in one package. Commit `79828a8` moved the bindings into separate packages. The commit records the change without naming the original build failure.
 
-A compiler check against the preceding revision (`9da16b4`) shows a concrete limit. With the iOS feature selected, a plain `@ObjC` subclass of a mirrored `NSObject` built for `aarch64-apple-ios`. Adding a matching `common` class and marking the exported class `specific` produced the diagnostic `exported '@ObjC' declaration cannot be declared 'common' or 'specific'` (Cangjie 1.3.0-alpha.20261206001009). This rules out directly exporting the platform implementation of a common class. The successful control also shows that source sets themselves can contain an ordinary export.
+At the preceding revision (`9da16b4`), with the iOS feature selected, a plain `@ObjC` subclass of a mirrored `NSObject` built for `aarch64-apple-ios`. Adding a matching `common` class and marking the exported class `specific` produced the diagnostic `exported '@ObjC' declaration cannot be declared 'common' or 'specific'` (Cangjie 1.3.0-alpha.20261206001009). On that compiler version, the platform implementation of a common class cannot be exported directly.
 
 ## Decision
 

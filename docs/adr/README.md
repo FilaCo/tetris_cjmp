@@ -10,3 +10,4 @@ Each record has a title, a date, a status, and three short sections: **Context**
 | 0002 | [Access the core through GameSession](0002-game-session-api.md) | accepted |
 | 0003 | [Export a self-contained native game view](0003-self-contained-game-view.md) | accepted |
 | 0004 | [Store tetromino occupancy masks in a shared array](0004-tetromino-masks.md) | accepted |
+| 0005 | [Check collisions one row at a time](0005-row-collision-checks.md) | accepted |
