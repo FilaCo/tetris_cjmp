@@ -1,8 +1,8 @@
 package tetris_ios
 
 import objc.lang.*
-import tetris.{GameSession, GameAction, CellKind, cellAt, WIDTH, HEIGHT}
-import tetris_ios.foundation.{UIView, CGRect, CGPoint, UIColor, UIRectFill, NSSet, UIEvent, UITouch}
+import tetris.{GameSession, GameAction, WIDTH, HEIGHT}
+import tetris_ios.foundation.{UIView, CGRect, CGPoint, NSSet, UIEvent, UITouch}
 
 /**
  * Displays a game session and handles horizontal drag input.
@@ -21,7 +21,19 @@ public class TetrisUIView <: UIView {
      */
     @ForeignName["initWithFrame:"]
     public init(frame: CGRect) {
-        this(frame, GameSession(), Array(HEIGHT, repeat: 0))
+        this(
+            frame,
+            GameSession(),
+            boardBuf: Array(HEIGHT, repeat: 0),
+            nextBuf: Array(HEIGHT, repeat: 0),
+            highlighted: 0,
+            touchStart: None,
+            dragAxis: DragAxis.Undecided,
+            previousOffsetX: 0.0,
+            remainder: 0.0,
+            lastWidth: 0.0,
+            lastHeight: 0.0
+        )
     }
 
     /**
@@ -71,47 +83,23 @@ public class TetrisUIView <: UIView {
      * Draws the board cells intersecting the invalidated rectangle.
      */
     public override func drawRect(rect: CGRect): Unit {
-        let layout = BoardLayout(bounds)
-        UIColor.blackColor.setFill()
-        UIRectFill(rect)
-
-        for (row in 0..HEIGHT) {
-            let rowBits = boardBuf[row]
-            if (rowBits == 0) {
-                continue
-            }
-            for (col in 0..WIDTH) {
-                let kind = cellAt(rowBits, col)
-                if (let CellKind.Empty <- kind) { continue }
-                let cell = layout.rect(col, row, 1, 1)
-                if (intersects(cell, rect)) {
-                    let color = if ((highlighted & (1u32 << row)) != 0) {
-                        UIColor.whiteColor
-                    } else {
-                        kind.fillColor ?? continue
-                    }
-                    color.setFill()
-                    UIRectFill(cell)
-                }
-            }
-        }
+        drawBoard(BoardLayout.fitting(bounds), rect, boardBuf, highlighted)
     }
-
-    private let nextBuf = Array<UInt32>(HEIGHT, repeat: 0)
-    private var highlighted = 0u32
-
-    private var touchStart: ?CGPoint = None
-    private var dragAxis = DragAxis.Undecided
-    private var previousOffsetX = 0.0
-    private var remainder = 0.0
-
-    private var lastWidth = 0.0
-    private var lastHeight = 0.0
 
     private TetrisUIView(
         frame: CGRect,
         private let session: GameSession,
-        private let boardBuf: Array<UInt32>
+        private let boardBuf!: Array<UInt32>,
+        private let nextBuf!: Array<UInt32>,
+        private var highlighted!: UInt32,
+
+        private var touchStart!: ?CGPoint,
+        private var dragAxis!: DragAxis,
+        private var previousOffsetX!: Float64,
+        private var remainder!: Float64,
+
+        private var lastWidth!: Float64,
+        private var lastHeight!: Float64
     ) {
         super(frame)
 
@@ -136,7 +124,7 @@ public class TetrisUIView <: UIView {
         let start = touchStart ?? return
         let point = touchLocation(touches) ?? return
         let offsetX = point.x - start.x
-        let layout = BoardLayout(bounds)
+        let layout = BoardLayout.fitting(bounds)
         let size = layout.cellSize
         if (size <= 0.0) {
             return
@@ -196,50 +184,4 @@ private enum DragAxis {
     | Undecided
     | Horizontal
     | Vertical
-}
-
-private struct BoardLayout {
-    let cellSize: Float64
-
-    init(area: CGRect) {
-        cellSize = min(area.size.width / Float64(WIDTH), area.size.height / Float64(HEIGHT))
-        x = area.origin.x + (area.size.width - Float64(WIDTH) * cellSize) / 2.0
-        y = area.origin.y + (area.size.height - Float64(HEIGHT) * cellSize) / 2.0
-    }
-
-    func rect(col: Int64, row: Int64, width: Int64, height: Int64) {
-        var result = CGRect()
-        result.origin.x = x + Float64(col) * cellSize
-        result.origin.y = y + Float64(row) * cellSize
-        result.size.width = Float64(width) * cellSize
-        result.size.height = Float64(height) * cellSize
-        result
-    }
-
-    private let x: Float64
-    private let y: Float64
-}
-
-private func intersects(a: CGRect, b: CGRect) {
-    a.origin.x < b.origin.x + b.size.width &&
-        a.origin.x + a.size.width > b.origin.x &&
-        a.origin.y < b.origin.y + b.size.height &&
-        a.origin.y + a.size.height > b.origin.y
-}
-
-extend CellKind {
-    prop fillColor: ?UIColor {
-        get() {
-            match (this) {
-                case Empty => None
-                case I => UIColor.cyanColor
-                case O => UIColor.yellowColor
-                case T => UIColor.purpleColor
-                case S => UIColor.greenColor
-                case Z => UIColor.redColor
-                case J => UIColor.blueColor
-                case L => UIColor.orangeColor
-            }
-        }
-    }
 }
