@@ -23,4 +23,4 @@ Median time per 4,096 placements in one optimized host run on arm64 macOS with C
 | Empty | 37.97 µs | 16.63 µs | 2.28× |
 | Partially filled | 30.97 µs | 15.67 µs | 1.98× |
 
-Reproduce from the repository root with `cjpm bench -m tetris --filter 'BoardBench.fits*'`.
+Reproduce from the repository root with `cjpm bench -m tetris --filter 'BoardTest.fits*'`.

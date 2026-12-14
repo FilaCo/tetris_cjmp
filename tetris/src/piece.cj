@@ -1,13 +1,49 @@
 package tetris
 
-private const ROTATION_BITS = 2
+const ROTATION_BITS = 2
+const ROTATION_COUNT = 1 << ROTATION_BITS
+const ROTATION_MASK = 0b11u8
+
+const I_CODE = 1u8
+const O_CODE = 2u8
+const J_CODE = 6u8
+const L_CODE = 7u8
 const TETROMINO_COUNT = 7
+
 const FIRST_PIECE_KEY = 0b001_00u8
 const PLAYABLE_KEY_COUNT = TETROMINO_COUNT << ROTATION_BITS
 const PIECE_KEY_COUNT = (TETROMINO_COUNT + 1) << ROTATION_BITS
 
 const MASK_SIDE = 4
-const MASK_ROW_BITS = 0b1111u16
+
+/**
+ * SRS offsets for J, L, S, T and Z. Each orientation lists clockwise then
+ * counterclockwise offsets, with positive x to the right and positive y up.
+ */
+let COMMON_KICKS: Array<Array<(Int8, Int8)>> = [
+    [(0, 0), (-1, 0), (-1, 1), (0, -2), (-1, -2)],
+    [(0, 0), (1, 0), (1, 1), (0, -2), (1, -2)],
+    [(0, 0), (1, 0), (1, -1), (0, 2), (1, 2)],
+    [(0, 0), (1, 0), (1, -1), (0, 2), (1, 2)],
+    [(0, 0), (1, 0), (1, 1), (0, -2), (1, -2)],
+    [(0, 0), (-1, 0), (-1, 1), (0, -2), (-1, -2)],
+    [(0, 0), (-1, 0), (-1, -1), (0, 2), (-1, 2)],
+    [(0, 0), (-1, 0), (-1, -1), (0, 2), (-1, 2)],
+]
+
+/**
+ * I-piece offsets in the same orientation and direction order as COMMON_KICKS.
+ */
+let I_KICKS: Array<Array<(Int8, Int8)>> = [
+    [(0, 0), (-2, 0), (1, 0), (-2, -1), (1, 2)],
+    [(0, 0), (-1, 0), (2, 0), (-1, 2), (2, -1)],
+    [(0, 0), (-1, 0), (2, 0), (-1, 2), (2, -1)],
+    [(0, 0), (2, 0), (-1, 0), (2, 1), (-1, -2)],
+    [(0, 0), (2, 0), (-1, 0), (2, 1), (-1, -2)],
+    [(0, 0), (1, 0), (-2, 0), (1, -2), (-2, 1)],
+    [(0, 0), (1, 0), (-2, 0), (1, -2), (-2, 1)],
+    [(0, 0), (-2, 0), (1, 0), (-2, -1), (1, 2)],
+]
 
 struct PieceKind {
     static const EMPTY = PieceKind(0)
@@ -20,25 +56,9 @@ struct PieceKind {
         let packed: Byte,
     ) {}
 
-    const init(tetromino!: Byte = TETROMINO_EMPTY, rotation!: Byte = ROTATION_LEFT) {
+    const init(tetromino!: Byte = 0, rotation!: Byte = 0) {
         this((tetromino << ROTATION_BITS) | rotation)
     }
-
-    private static const ROTATION_MASK = 0b11u8
-    private static const ROTATION_LEFT = 0b00u8
-    private static const ROTATION_UP = 0b01u8
-    private static const ROTATION_RIGHT = 0b10u8
-    private static const ROTATION_DOWN = 0b11u8
-
-    private static const TETROMINO_MASK = 0b111_00u8
-    private static const TETROMINO_EMPTY = 0b000_00u8
-    private static const TETROMINO_I = 0b001_00u8
-    private static const TETROMINO_O = 0b010_00u8
-    private static const TETROMINO_T = 0b011_00u8
-    private static const TETROMINO_S = 0b100_00u8
-    private static const TETROMINO_Z = 0b101_00u8
-    private static const TETROMINO_J = 0b110_00u8
-    private static const TETROMINO_L = 0b111_00u8
 }
 
 /**
@@ -284,7 +304,7 @@ private let MASKS: Array<UInt16> = [
 ]
 
 struct ActivePiece {
-    const ActivePiece(let kind: PieceKind, let row!: Int8 = 0, var col!: Int8 = 0) {}
+    const ActivePiece(let kind: PieceKind, let row!: Int8 = 0, let col!: Int8 = 0) {}
 
     func boardMask() {
         let index = Int64(kind.packed)

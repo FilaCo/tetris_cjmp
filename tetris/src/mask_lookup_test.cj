@@ -5,6 +5,11 @@ import std.unittest.*
 import std.unittest.testmacro.*
 
 /**
+ * Eight piece kinds (including empty), each with four rotations.
+ */
+type FixedMaskTable = VArray<UInt16, $32>
+
+/**
  * Keep the reference masks in diagram order (top-left cell first, in the high bit)
  * so the tests can check the board layout independently.
  */
@@ -52,24 +57,16 @@ const func matchedMask(key: Byte): UInt16 {
     }
 }
 
-/**
- * Eight piece kinds (including empty), each with four rotations.
- */
-type FixedMaskTable = VArray<UInt16, $32>
-
 private let fixedMasks = FixedMaskTable({ key => matchedMask(Byte(key)) })
-
-private func fixedMask(key: Byte) {
-    if (Int64(key) < fixedMasks.size) { fixedMasks[Int64(key)] } else { 0u16 }
-}
 
 @Test
 private class MaskLookupBench {
+    init() { this(0) }
+
     private static let rng = Random(BENCH_SEED)
     private static let keys = Array<Byte>(BENCH_SAMPLE_COUNT, { _ => rng.nextUInt8(Byte(PLAYABLE_KEY_COUNT)) + FIRST_PIECE_KEY })
-    private MaskLookupBench(private var checksum: Int64) {}
 
-    init() { this(0) }
+    private MaskLookupBench(private var checksum: Int64) {}
 
     @TestCase[index in 0..=Int64(Byte.Max)]
     private func allKeysAgree(index: Int64) {
@@ -84,29 +81,39 @@ private class MaskLookupBench {
         // assert
         for (bit in 0..(MASK_SIDE * MASK_SIDE)) {
             let referenceBit = MASK_SIDE * MASK_SIDE - 1 - bit
-            @Assert((core >> bit) & 1u16, (expected >> referenceBit) & 1u16)
+            @Expect((expected >> referenceBit) & 1u16, (core >> bit) & 1u16)
         }
-        @Assert(fixed, expected)
+        @Expect(expected, fixed)
     }
 
     @Bench
     private func lookupMatch() {
         var sum = 0
-        for (key in keys) { sum += Int64(matchedMask(key)) }
+        for (key in keys) {
+            sum += Int64(matchedMask(key))
+        }
         checksum = sum
     }
 
     @Bench
     private func lookupArray() {
         var sum = 0
-        for (key in keys) { sum += Int64(ActivePiece(PieceKind(key)).boardMask()) }
+        for (key in keys) {
+            sum += Int64(ActivePiece(PieceKind(key)).boardMask())
+        }
         checksum = sum
     }
 
     @Bench
     private func lookupVArray() {
         var sum = 0
-        for (key in keys) { sum += Int64(fixedMask(key)) }
+        for (key in keys) {
+            sum += Int64(fixedMask(key))
+        }
         checksum = sum
     }
+}
+
+private func fixedMask(key: Byte) {
+    if (Int64(key) < fixedMasks.size) { fixedMasks[Int64(key)] } else { 0u16 }
 }

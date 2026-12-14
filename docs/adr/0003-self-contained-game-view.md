@@ -14,4 +14,4 @@ Expose the game surface as a platform-native view. The view owns a session and h
 
 ## Consequences
 
-The host creates and embeds one view. Movement commands and board snapshots stay on the Cangjie side of the host API. Each platform module supplies its own touch and drawing code. Android currently exports a session wrapper; implementing the Android view is pending. [Android wrapper](../../tetris_android/src/game_session.cj)
+The host creates and embeds one view. Movement commands and board snapshots stay on the Cangjie side of the host API. Each platform module supplies its own touch and drawing code. Implementation of the Android game view is pending.

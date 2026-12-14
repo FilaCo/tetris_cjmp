@@ -2,7 +2,7 @@
 
 Date: 2026-12-10
 
-Status: accepted
+Status: superseded by [ADR 0006](0006-packed-session-snapshots.md)
 
 ## Context
 

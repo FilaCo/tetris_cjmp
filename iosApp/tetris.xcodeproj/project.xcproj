@@ -13,8 +13,6 @@
   "files": [
     { "path": "<PROJECT>/../tetris_ios/target/generated/TetrisUIView.h", "target-membership": [ { "build-phase": "TetrisKit/headers", "header-role": "public" } ] },
     { "path": "<PROJECT>/../tetris_ios/target/generated/TetrisUIView.m", "target-membership": [ "TetrisKit/compile-sources" ] },
-    { "path": "<PROJECT>/../tetris_ios/target/generated/GameSession.h" },
-    { "path": "<PROJECT>/../tetris_ios/target/generated/GameSession.m" },
     { "kind": "folder", "path": "tetris", "target-membership": [ "tetris" ] },
     {
       "kind": "folder",
@@ -218,7 +216,7 @@
     "GCC_WARN_UNINITIALIZED_AUTOS": "YES_AGGRESSIVE",
     "GCC_WARN_UNUSED_FUNCTION": "YES",
     "GCC_WARN_UNUSED_VARIABLE": "YES",
-    "IPHONEOS_DEPLOYMENT_TARGET": "27.2",
+    "IPHONEOS_DEPLOYMENT_TARGET": "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)",
     "LOCALIZATION_PREFERS_STRING_CATALOGS": "YES",
     "MTL_ENABLE_DEBUG_INFO[config=Debug]": "INCLUDE_SOURCE",
     "MTL_ENABLE_DEBUG_INFO[config=Release]": "NO",

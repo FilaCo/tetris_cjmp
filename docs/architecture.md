@@ -7,7 +7,7 @@ flowchart LR
     ios["Native app · iosApp"] -->|TetrisKit| iosModule["Platform module · tetris_ios"]
     android["Native app · androidApp"] -->|tetris_cj| androidModule["Platform module · tetris_android"]
     iosModule -->|GameSession| core["Core · tetris"]
-    androidModule -->|GameSession| core
+    androidModule -.->|planned GameSession integration| core
 ```
 
 ## Responsibilities
@@ -15,7 +15,7 @@ flowchart LR
 | Role | Modules | Responsibility |
 | --- | --- | --- |
 | Core | [tetris](../tetris/) | Owns the board, pieces, and game rules. Exposes `GameSession` so both platforms can apply actions and read the visible board using the same game model. |
-| Platform module | [tetris_ios](../tetris_ios/), [tetris_android](../tetris_android/) | Connects the core to one platform. Owns the bindings, translates platform input into core calls, and exposes an interface the native app can use, such as a view or a session wrapper. |
+| Platform module | [tetris_ios](../tetris_ios/), [tetris_android](../tetris_android/) | Connects the core to one platform. Owns the bindings, translates platform input into core calls, and exposes a native game view for the app to embed. |
 | Native app | [iosApp](../iosApp/), [androidApp](../androidApp/) | Owns the application entry point, screen composition, and packaging. Includes its platform module in the app build. |
 
 ## How the modules interact
@@ -27,4 +27,4 @@ To display the result, the platform module can call `snapshot` with a reusable b
 The interface between the native app and its platform module varies by platform.
 
 - **iOS** exposes a game view through `TetrisKit`. The app embeds the view in its screen. The view owns the session, handles gestures, and draws board snapshots. [Game view](../tetris_ios/src/tetris_ui_view.cj) · [App screen](../iosApp/tetris/tetrisApp.swift)
-- **Android** exposes a session wrapper through the `tetris_cj` library. The wrapper forwards commands to the core. The platform module will also export a subclass of `android.view.View` that owns input and drawing. The Compose screen will host it through `AndroidView`. The current screen displays a greeting. [Session wrapper](../tetris_android/src/game_session.cj) · [App screen](../androidApp/app/src/main/java/dev/filaco/tetris/MainActivity.kt)
+- **Android** packages the platform module through the `tetris_cj` library. The Compose screen currently displays a greeting. The planned game view will handle input and drawing and will be hosted through `AndroidView`. [App screen](../androidApp/app/src/main/java/dev/filaco/tetris/MainActivity.kt) · [Native view decision](adr/0003-self-contained-game-view.md)

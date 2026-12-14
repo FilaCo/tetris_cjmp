@@ -1,0 +1,21 @@
+package tetris_ios
+
+import tetris.{WIDTH, CellKind, cellAt}
+
+func invalidateChanges(before: Array<UInt32>, after: Array<UInt32>, previousHighlight: UInt32,
+    nextHighlight: UInt32, invalidate: (Int64, Int64, Int64) -> Unit) {
+    let highlightChanges = previousHighlight ^ nextHighlight
+    for (row in 0..after.size) {
+        if ((highlightChanges & (1u32 << row)) != 0) {
+            invalidate(0, row, WIDTH)
+            continue
+        }
+
+        let changed = before[row] ^ after[row]
+        if (changed == 0) { continue }
+        for (col in 0..WIDTH) {
+            if (let CellKind.Empty <- cellAt(changed, col)) { continue }
+            invalidate(col, row, 1)
+        }
+    }
+}

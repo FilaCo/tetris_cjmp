@@ -8,6 +8,7 @@ import std.unittest.mock.*
 import std.unittest.mock.mockmacro.*
 
 const CELLS_PER_TETROMINO = 4
+
 private const HORIZONTAL_I_KEY = 0b001_00u8
 
 @Test
@@ -21,7 +22,7 @@ private class ActivePieceTest {
         let mask = piece.boardMask()
 
         // assert
-        @Assert(countOnes(mask), CELLS_PER_TETROMINO)
+        @Expect(CELLS_PER_TETROMINO, countOnes(mask))
     }
 }
 
@@ -30,25 +31,26 @@ private class TetrisTest {
     @TestCase[left in [true, false]]
     private func rejectedMoveAtWallPreservesSnapshot(left: Bool) {
         // arrange
-        let game = Tetris(RandomPieceSource(rnd: Random(42)))
+        let game = Tetris(RandomPieceSource(rnd: Random(BENCH_SEED)))
         game.start()
         let move = { => if (left) { game.tryMoveLeft() } else { game.tryMoveRight() } }
         for (_ in 0..WIDTH) {
             if (!move()) { break }
         }
-        let before = Array<UInt16>(HEIGHT, repeat: 0)
-        let after = Array<UInt16>(HEIGHT, repeat: 0)
+        let before = Array<UInt32>(HEIGHT, repeat: 0)
+        let after = Array<UInt32>(HEIGHT, repeat: 0)
         game.snapshot(before)
-        let wall = if (left) { 1u16 } else { 1u16 << (WIDTH - 1) }
+        let wall = if (left) { CELL_MASK } else { CELL_MASK << (CELL_BITS * (WIDTH - 1)) }
+
+        @PowerAssert(before.any { row => (row & wall) != 0 })
 
         // act
         let moved = move()
         game.snapshot(after)
 
         // assert
-        @Assert(before.any { row => (row & wall) != 0 })
-        @Assert(!moved)
-        @Assert(after, before)
+        @Expect(!moved)
+        @Expect(before, after)
     }
 
     @TestCase
@@ -57,15 +59,15 @@ private class TetrisTest {
         let source = mock<PieceSource>()
         @On(source.next()).returns(PieceKind(HORIZONTAL_I_KEY)).times(2)
         let game = Tetris(source)
-        let actual = Array<UInt16>(HEIGHT, repeat: 0)
-        let expected = Array<UInt16>(HEIGHT, repeat: 0)
-        expected[1] = 0b01_1110_0000
+        let actual = Array<UInt32>(HEIGHT, repeat: 0)
+        let expected = Array<UInt32>(HEIGHT, repeat: 0)
+        expected[1] = 0o111100000
 
         // act
         game.start()
         game.snapshot(actual)
 
         // assert
-        @Assert(actual, expected)
+        @Expect(expected, actual)
     }
 }

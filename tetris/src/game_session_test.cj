@@ -1,6 +1,5 @@
 package tetris
 
-import std.math.countOnes
 import std.unittest.*
 import std.unittest.testmacro.*
 
@@ -10,20 +9,20 @@ private class GameSessionTest {
     private func freshSessionWritesAnEmptyBoard() {
         // arrange
         let session = GameSession()
-        let rows = Array<UInt16>(HEIGHT, repeat: FULL_ROW)
+        let rows = Array<UInt32>(HEIGHT, repeat: FULL_ROW)
 
         // act
         session.snapshot(rows)
 
         // assert
-        @Assert(rows, Array<UInt16>(HEIGHT, repeat: 0))
+        @Expect(Array<UInt32>(HEIGHT, repeat: 0), rows)
     }
 
     @TestCase
     private func newGameSpawnsOneVisibleTetromino() {
         // arrange
         let session = GameSession()
-        let rows = Array<UInt16>(HEIGHT, repeat: 0)
+        let rows = Array<UInt32>(HEIGHT, repeat: 0)
 
         // act
         session.newGame()
@@ -31,8 +30,14 @@ private class GameSessionTest {
 
         // assert
         var cells = 0
-        for (row in rows) { cells += countOnes(row) }
-        @Assert(cells, CELLS_PER_TETROMINO)
+        for (row in rows) {
+            for (x in 0..WIDTH) {
+                if (((row >> (CELL_BITS * x)) & CELL_MASK) != 0) {
+                    cells++
+                }
+            }
+        }
+        @Expect(CELLS_PER_TETROMINO, cells)
     }
 
     @TestCase[left in [true, false]]
@@ -40,8 +45,8 @@ private class GameSessionTest {
         // arrange
         let session = GameSession()
         session.newGame()
-        let before = Array<UInt16>(HEIGHT, repeat: 0)
-        let after = Array<UInt16>(HEIGHT, repeat: 0)
+        let before = Array<UInt32>(HEIGHT, repeat: 0)
+        let after = Array<UInt32>(HEIGHT, repeat: 0)
         session.snapshot(before)
 
         // act
@@ -50,8 +55,8 @@ private class GameSessionTest {
 
         // assert
         for (i in 0..HEIGHT) {
-            let expected = if (left) { before[i] >> 1 } else { before[i] << 1 }
-            @Assert(after[i], expected)
+            let expected = if (left) { before[i] >> CELL_BITS } else { before[i] << CELL_BITS }
+            @Expect(expected, after[i])
         }
     }
 
@@ -60,8 +65,8 @@ private class GameSessionTest {
         // arrange
         let session = GameSession()
         session.newGame()
-        let before = Array<UInt16>(HEIGHT, repeat: 0)
-        let after = Array<UInt16>(HEIGHT, repeat: 0)
+        let before = Array<UInt32>(HEIGHT, repeat: 0)
+        let after = Array<UInt32>(HEIGHT, repeat: 0)
         session.snapshot(before)
 
         // act
@@ -69,7 +74,7 @@ private class GameSessionTest {
         session.snapshot(after)
 
         // assert
-        @Assert(after, before)
+        @Expect(before, after)
     }
 
     @TestCase
@@ -77,8 +82,8 @@ private class GameSessionTest {
         // arrange
         let session = GameSession()
         session.newGame()
-        let before = Array<UInt16>(HEIGHT, repeat: 0)
-        let after = Array<UInt16>(HEIGHT, repeat: 0)
+        let before = Array<UInt32>(HEIGHT, repeat: 0)
+        let after = Array<UInt32>(HEIGHT, repeat: 0)
         session.snapshot(before)
 
         // act
@@ -86,20 +91,20 @@ private class GameSessionTest {
         session.snapshot(after)
 
         // assert
-        @Assert(after, before)
+        @Expect(before, after)
     }
 
     @TestCase[size in [0, HEIGHT - 1, HEIGHT + 1]]
     private func snapshotRejectsWrongBufferSizeBeforeWriting(size: Int64) {
         // arrange
         let session = GameSession()
-        let rows = Array<UInt16>(size, repeat: FULL_ROW)
+        let rows = Array<UInt32>(size, repeat: FULL_ROW)
 
         // act
-        @AssertThrows[IllegalArgumentException](session.snapshot(rows))
+        @ExpectThrows[IllegalArgumentException](session.snapshot(rows))
 
         // assert
-        @Assert(rows, Array<UInt16>(size, repeat: FULL_ROW))
+        @Expect(Array<UInt32>(size, repeat: FULL_ROW), rows)
     }
 
     @TestCase[value in random()]
@@ -108,13 +113,194 @@ private class GameSessionTest {
         let length = Int64(value)
         let size = if (length < HEIGHT) { length } else { length + 1 }
         let session = GameSession()
-        let expected = Array<UInt16>(size, { i => UInt16(i + 1) })
+        let expected = Array<UInt32>(size, { i => UInt32(i + 1) })
         let rows = expected.clone()
 
         // act
-        @AssertThrows[IllegalArgumentException](session.snapshot(rows))
+        @ExpectThrows[IllegalArgumentException](session.snapshot(rows))
 
         // assert
-        @Assert(rows, expected)
+        @Expect(expected, rows)
+    }
+}
+
+private class FixedSource <: PieceSource {
+    public func next(): PieceKind { PieceKind(tetromino: kind) }
+
+    FixedSource(private let kind: Byte) {}
+}
+
+@Test
+private class GameSessionCycleTest {
+    private func image(game: GameSession) {
+        let rows = Array<UInt32>(HEIGHT, repeat: 0)
+        game.snapshot(rows)
+        rows
+    }
+
+    @TestCase
+    private func repeatedPausePreservesThePendingGravityStep() {
+        // arrange
+        let game = GameSession(Tetris<PieceSource>(FixedSource(I_CODE)))
+        game.newGame()
+        game.advance(Duration.millisecond * (GRAVITY_INTERVAL_MS - 1))
+        let before = image(game)
+
+        // act
+        game.apply(Pause)
+        game.apply(Pause)
+        game.apply(HardDrop)
+        game.advance(Duration.second)
+        let pausedState = game.state
+        let duringPause = image(game)
+
+        game.apply(Resume)
+        game.advance(Duration.millisecond)
+
+        // assert
+        @Expect(if (let GameState.Paused(time) <- pausedState) { time == Duration.millisecond } else { false })
+        @Expect(before, duringPause)
+        @Expect(if (let GameState.Running(time) <- game.state) { time == Duration.millisecond * GRAVITY_INTERVAL_MS } else { false })
+        @Expect(before[1], image(game)[2])
+    }
+
+    @TestCase
+    private func clearAndCarryElapsedTime() {
+        // arrange
+        let game = GameSession(Tetris<PieceSource>(FixedSource(O_CODE)))
+        game.newGame()
+
+        // act
+        for (x in 0..(WIDTH / 2)) {
+            for (_ in 0..WIDTH) {
+                game.apply(MoveLeft)
+            }
+            for (_ in 0..(2 * x)) {
+                game.apply(MoveRight)
+            }
+            game.apply(HardDrop)
+        }
+
+        let full = image(game)
+        let clearingMask = game.clearingRows
+
+        game.advance(Duration.millisecond * (CLEAR_INTERVAL_MS - 1))
+        game.apply(Pause)
+        game.advance(Duration.second)
+        game.apply(Resume)
+        game.apply(HardDrop)
+        let afterResume = image(game)
+
+        game.advance(Duration.millisecond * GRAVITY_INTERVAL_MS)
+        let spawned = image(game)
+        let compactedMask = game.clearingRows
+        game.advance(Duration.millisecond)
+
+        // assert
+        @Expect(0o2222222222, full[HEIGHT - 1])
+        @Expect(full[HEIGHT - 1], full[HEIGHT - 2])
+        @Expect(0b11u32 << (HEIGHT - 2), clearingMask)
+        @Expect(full, afterResume)
+        @Expect(0, compactedMask)
+        @Expect(0, spawned[HEIGHT - 1])
+        @Expect(spawned[1] != 0)
+        @Expect(0, image(game)[1])
+    }
+
+    @TestCase
+    private func softDropResetsGravityAndRestartClearsStack() {
+        // arrange
+        let game = GameSession(Tetris<PieceSource>(FixedSource(I_CODE)))
+        game.newGame()
+        let initial = image(game)
+
+        // act
+        game.advance(Duration.millisecond * (GRAVITY_INTERVAL_MS - 1))
+        game.apply(SoftDrop)
+        let moved = image(game)
+
+        game.apply(Pause)
+        game.advance(Duration.second)
+        game.apply(Resume)
+        game.advance(Duration.millisecond * (GRAVITY_INTERVAL_MS - 1))
+        let beforeGravity = image(game)
+        game.advance(Duration.millisecond)
+        let afterGravity = image(game)
+
+        for (_ in 0..HEIGHT) {
+            game.apply(HardDrop)
+        }
+        let finalState = game.state
+
+        game.newGame()
+
+        // assert
+        @Expect(moved, beforeGravity)
+        @Expect(initial[1], afterGravity[3])
+        @Expect(if (let GameState.GameOver <- finalState) { true } else { false })
+        @Expect(initial, image(game))
+    }
+
+    @TestCase
+    private func verticalIAtLeftWallKicksRight() {
+        // arrange
+        let game = GameSession(Tetris<PieceSource>(FixedSource(I_CODE)))
+        game.newGame()
+        game.apply(RotateCw)
+        for (_ in 0..WIDTH) {
+            game.apply(MoveLeft)
+        }
+
+        // act
+        game.apply(RotateCcw)
+
+        // assert
+        @Expect(0o1111, image(game)[1])
+    }
+
+    @TestCase
+    private func floorKickBeforeLock() {
+        // arrange
+        let game = GameSession(Tetris<PieceSource>(FixedSource(I_CODE)))
+        game.newGame()
+        game.advance(Duration.millisecond * ((HEIGHT - 2) * GRAVITY_INTERVAL_MS))
+
+        // act
+        game.apply(RotateCw)
+        let rows = image(game)
+
+        // assert
+        for (y in (HEIGHT - MASK_SIDE)..HEIGHT) {
+            @Expect(1u32 << (CELL_BITS * 8), rows[y])
+        }
+    }
+
+    @TestCase
+    private func stackBlocksEveryKickInsideWell() {
+        // arrange
+        let game = GameSession(Tetris<PieceSource>(FixedSource(I_CODE)))
+        game.newGame()
+        for (_ in 0..6) {
+            for (_ in 0..WIDTH) {
+                game.apply(MoveLeft)
+            }
+            game.apply(HardDrop)
+            for (_ in 0..WIDTH) {
+                game.apply(MoveRight)
+            }
+            game.apply(HardDrop)
+        }
+        game.apply(RotateCw)
+        for (_ in 0..3) {
+            game.apply(MoveLeft)
+        }
+        game.advance(Duration.millisecond * ((HEIGHT - MASK_SIDE) * GRAVITY_INTERVAL_MS))
+        let before = image(game)
+
+        // act
+        game.apply(RotateCcw)
+
+        // assert
+        @Expect(before, image(game))
     }
 }
