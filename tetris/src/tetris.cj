@@ -43,10 +43,8 @@ class BagPieceSource <: PieceSource {
     ) {}
 }
 
-private const SPAWN_COL = WIDTH / 2
-
-private const SRS_RIGHT = 1
-private const SRS_LEFT = 3
+private const SPAWN_COL = (WIDTH - MASK_SIDE) / 2
+private const SPAWN_ROW = SKYLINE_ROW - 1
 private const TURN_DIRECTIONS = 2
 
 class Tetris<T> where T <: PieceSource {
@@ -54,8 +52,9 @@ class Tetris<T> where T <: PieceSource {
         this(source, Board(), ActivePiece(PieceKind.EMPTY), Array(PREVIEW_COUNT, repeat: PieceKind.EMPTY))
     }
 
+    prop skyline: UInt32 { get() { board.skyline(activePiece) } }
     prop hasFullRows: Bool { get() { full != 0 } }
-    prop clearingRows: UInt32 { get() { full >> HIDDEN_ROWS } }
+    prop clearingRows: UInt32 { get() { UInt32(full >> HIDDEN_ROWS) } }
 
     func start() {
         source.reset()
@@ -69,12 +68,21 @@ class Tetris<T> where T <: PieceSource {
     }
 
     func spawnNext() {
-        let candidate = ActivePiece(queue[0], row: Int8(HIDDEN_ROWS), col: Int8(SPAWN_COL))
+        // Align the bottom occupied row with the last hidden row.
+        let kind = queue[0]
+        let row = if (kind.cellCode == O_CODE) { SPAWN_ROW - 1 } else { SPAWN_ROW }
+        let candidate = ActivePiece(kind, row: Int8(row), col: Int8(SPAWN_COL))
+
         for (index in 1..PREVIEW_COUNT) {
             queue[index - 1] = queue[index]
         }
         queue[PREVIEW_COUNT - 1] = source.next()
-        place(candidate)
+
+        if (!place(candidate)) { return false }
+
+        // A blocked entry step leaves the piece in the hidden rows.
+        tryMoveDown()
+        true
     }
 
     func preview(index: Int64) {
@@ -90,9 +98,16 @@ class Tetris<T> where T <: PieceSource {
         while (tryMoveDown()) {}
     }
 
+    /**
+     * A lock is legal if at least one occupied cell reaches the visible board.
+     */
     func lock() {
+        let visible = activePiece.reachesRow(HIDDEN_ROWS)
         full = board.lock(activePiece)
         activePiece = ActivePiece(PieceKind.EMPTY)
+
+        if (!visible) { full = 0 }
+        visible
     }
 
     func compact() {
@@ -111,15 +126,8 @@ class Tetris<T> where T <: PieceSource {
         let target = (rotation + step) & ROTATION_MASK
         let next = PieceKind(tetromino: kind, rotation: target)
 
-        // J starts in SRS L, and L starts in SRS R.
-        let initialOrientation = match (kind) {
-            case code where code == J_CODE => SRS_LEFT
-            case code where code == L_CODE => SRS_RIGHT
-            case _ => 0
-        }
-        let from = (Int64(rotation) + initialOrientation) % ROTATION_COUNT
         let table = if (kind == I_CODE) { I_KICKS } else { COMMON_KICKS }
-        let index = TURN_DIRECTIONS * from + (if (clockwise) { 0 } else { 1 })
+        let index = TURN_DIRECTIONS * Int64(rotation) + (if (clockwise) { 0 } else { 1 })
 
         for ((dx, dy) in table[index]) {
             if (place(ActivePiece(next, row: activePiece.row - dy, col: activePiece.col + dx))) {
@@ -130,13 +138,12 @@ class Tetris<T> where T <: PieceSource {
 
     func snapshot(into: Array<UInt32>) { board.snapshot(into, active: activePiece) }
 
-    private var full = 0u32
-
     private Tetris(
         private let source: T,
         private let board: Board,
         private var activePiece: ActivePiece,
         private let queue: Array<PieceKind>,
+        private var full!: UInt64 = 0,
     ) {}
 
     private func place(candidate: ActivePiece) {

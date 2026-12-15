@@ -3,7 +3,7 @@ package tetris_ios
 import tetris.{HEIGHT, WIDTH, cellAt}
 import tetris_ios.foundation.{CGRect, UIColor, UIRectFill, UIRectFillUsingBlendMode, kCGBlendModeNormal}
 
-func drawBoard(layout: BoardLayout, rect: CGRect, board: Array<UInt32>, highlighted: UInt32) {
+func drawBoard(layout: BoardLayout, rect: CGRect, board: Array<UInt32>, highlighted: UInt32, skyline: UInt32) {
     fillRect(rect, Theme.field)
     Theme.grid.setFill()
     for (col in 1..WIDTH) {
@@ -17,12 +17,13 @@ func drawBoard(layout: BoardLayout, rect: CGRect, board: Array<UInt32>, highligh
         if (intersects(line, rect)) { UIRectFillUsingBlendMode(line, kCGBlendModeNormal) }
     }
 
-    for (row in 0..HEIGHT) {
-        let rowBits = board[row]
+    // The view clips row -1 to the bottom strip of each full-size tile.
+    for (row in SKYLINE_OFFSET..HEIGHT) {
+        let rowBits = if (row == SKYLINE_OFFSET) { skyline } else { board[row] }
         if (rowBits == 0) {
             continue
         }
-        let rowHighlighted = (highlighted & (1u32 << row)) != 0
+        let rowHighlighted = row >= 0 && (highlighted & (1u32 << row)) != 0
         for (col in 0..WIDTH) {
             let tile = tileFor(cellAt(rowBits, col)) ?? continue
 

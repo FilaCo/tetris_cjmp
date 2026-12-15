@@ -10,7 +10,8 @@ public const WIDTH: Int64 = 10
  */
 public const HEIGHT: Int64 = 20
 
-const HIDDEN_ROWS = 4
+const HIDDEN_ROWS = 20
+const SKYLINE_ROW = HIDDEN_ROWS - 1
 const BOARD_ROWS = HEIGHT + HIDDEN_ROWS
 
 const CELL_BITS = 3
@@ -52,21 +53,21 @@ class Board {
     func lock(piece: ActivePiece) {
         overlay(rows, 0, piece)
 
-        var full = 0u32
+        var full = 0u64
         for (y in 0..BOARD_ROWS) {
             let bits = rows[y]
             if (((bits | (bits >> 1) | (bits >> 2)) & CELL_LOW_BITS) == CELL_LOW_BITS) {
-                full |= 1u32 << y
+                full |= 1u64 << y
             }
         }
         full
     }
 
-    func compact(full: UInt32) {
+    func compact(full: UInt64) {
         var dest = BOARD_ROWS
         for (i in 0..BOARD_ROWS) {
             let y = BOARD_ROWS - 1 - i
-            if ((full & (1u32 << y)) == 0) {
+            if ((full & (1u64 << y)) == 0) {
                 dest--
                 rows[dest] = rows[y]
             }
@@ -76,6 +77,13 @@ class Board {
             rows[i] = 0
         }
         dest
+    }
+
+    func skyline(active: ActivePiece) {
+        let y = SKYLINE_ROW
+        let dy = y - Int64(active.row)
+        if (dy < 0 || dy >= MASK_SIDE) { return rows[y] }
+        rows[y] | pieceRow(active, dy)
     }
 
     func snapshot(into: Array<UInt32>, active!: ActivePiece = ActivePiece(PieceKind.EMPTY)) {
@@ -90,12 +98,16 @@ class Board {
     private func overlay(output: Array<UInt32>, offset: Int64, piece: ActivePiece) {
         for (dy in 0..MASK_SIDE) {
             let y = Int64(piece.row) + dy - offset
-            if (y < 0 || y >= output.size || piece.col >= Int8(WIDTH) || Int64(piece.col) <= -MASK_SIDE) {
-                continue
-            }
-            let bits = packedRow(piece.boardMask(), dy, UInt32(piece.kind.cellCode))
-            output[y] |= aligned(bits, Int64(piece.col)) & FULL_ROW
+            if (y < 0 || y >= output.size) { continue }
+            output[y] |= pieceRow(piece, dy)
         }
+    }
+
+    private func pieceRow(piece: ActivePiece, dy: Int64) {
+        let col = Int64(piece.col)
+        if (col >= WIDTH || col <= -MASK_SIDE) { return 0u32 }
+        let bits = packedRow(piece.boardMask(), dy, UInt32(piece.kind.cellCode))
+        aligned(bits, col) & FULL_ROW
     }
 }
 

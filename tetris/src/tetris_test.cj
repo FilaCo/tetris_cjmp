@@ -86,11 +86,11 @@ private class TetrisTest {
         // arrange
         let source = mock<PieceSource>()
         @On(source.reset()).returns(())
-        @On(source.next()).returns(PieceKind(HORIZONTAL_I_KEY)).times(4)
+        @On(source.next()).returns(PieceKind(HORIZONTAL_I_KEY)).times(PREVIEW_COUNT + 1)
         let game = Tetris(source)
         let actual = Array<UInt32>(HEIGHT, repeat: 0)
         let expected = Array<UInt32>(HEIGHT, repeat: 0)
-        expected[1] = 0o111100000
+        expected[0] = 0o1111000
 
         // act
         game.start()

@@ -1,13 +1,10 @@
 package tetris
 
 const ROTATION_BITS = 2
-const ROTATION_COUNT = 1 << ROTATION_BITS
 const ROTATION_MASK = 0b11u8
 
 const I_CODE = 1u8
 const O_CODE = 2u8
-const J_CODE = 6u8
-const L_CODE = 7u8
 const TETROMINO_COUNT = 7
 
 const FIRST_PIECE_KEY = 0b001_00u8
@@ -239,14 +236,6 @@ private let MASKS: Array<UInt16> = [
     0b0000_0001_0011_0010,
 
     /**
-     * J (left)
-     * .#..
-     * .#..
-     * ##..
-     * ....
-     */
-    0b0000_0011_0010_0010,
-    /**
      * J (up)
      * #...
      * ###.
@@ -270,7 +259,23 @@ private let MASKS: Array<UInt16> = [
      * ....
      */
     0b0000_0100_0111_0000,
+    /**
+     * J (left)
+     * .#..
+     * .#..
+     * ##..
+     * ....
+     */
+    0b0000_0011_0010_0010,
 
+    /**
+     * L (down)
+     * ..#.
+     * ###.
+     * ....
+     * ....
+     */
+    0b0000_0000_0111_0100,
     /**
      * L (left)
      * .#..
@@ -295,18 +300,17 @@ private let MASKS: Array<UInt16> = [
      * ....
      */
     0b0000_0010_0010_0011,
-    /**
-     * L (down)
-     * ..#.
-     * ###.
-     * ....
-     * ....
-     */
-    0b0000_0000_0111_0100,
 ]
 
 struct ActivePiece {
     const ActivePiece(let kind: PieceKind, let row!: Int8 = 0, let col!: Int8 = 0) {}
+
+    func reachesRow(first: Int64) {
+        let dy = first - Int64(row)
+        if (dy <= 0) { return true }
+        if (dy >= MASK_SIDE) { return false }
+        (boardMask() >> (dy * MASK_SIDE)) != 0
+    }
 
     func boardMask() {
         let index = Int64(kind.packed)

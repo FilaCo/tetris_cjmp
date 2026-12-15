@@ -1,7 +1,7 @@
 package tetris_ios
 
 import objc.lang.*
-import tetris.{PREVIEW_COUNT, GameSession, CellKind}
+import tetris.{PREVIEW_COUNT, GameSession, CellKind, HEIGHT, WIDTH}
 import tetris_ios.foundation.*
 
 /**
@@ -47,11 +47,16 @@ class GameHUD <: UIView {
         let w = bounds.size.width
         let h = bounds.size.height
         let header = 88.0
-        let width = max(0.0, min(w - 26.0, (h - header - 28.0) / 2.0))
+        let aspect = Float64(HEIGHT) / Float64(WIDTH)
+        let width = max(0.0, min(w - 26.0, (h - header - 28.0) / aspect))
+        let fieldHeight = width * aspect
         let x = (w - width) / 2.0
-        let y = (h - width * 2.0 + header) / 2.0
-        rim.layer.frame = box(x: x - 5.0, y: y - 5.0, width: width + 10.0, height: width * 2.0 + 10.0)
-        board.layer.frame = box(x: x, y: y, width: width, height: width * 2.0)
+        let y = (h - fieldHeight + header) / 2.0
+        let strip = BoardLayout.skylineHeight(width)
+        let boardHeight = fieldHeight + strip
+
+        rim.layer.frame = box(x: x - 5.0, y: y - strip - 5.0, width: width + 10.0, height: boardHeight + 10.0)
+        board.layer.frame = box(x: x, y: y - strip, width: width, height: boardHeight)
 
         // On short screens the header can extend beyond the board's edges.
         let row = max(width, min(320.0, w - 32.0))

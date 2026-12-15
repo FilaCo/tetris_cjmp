@@ -32,6 +32,12 @@ public class GameSession {
     public prop state: GameState { get() { current } }
 
     /**
+     * Last hidden row, including the active piece, packed like a snapshot row.
+     */
+    @Frozen
+    public prop skyline: UInt32 { get() { tetris.skyline } }
+
+    /**
      * Visible rows awaiting compaction, with the top row in bit zero.
      * The mask is preserved while paused and cleared after compaction.
      */
@@ -172,8 +178,9 @@ public class GameSession {
     }
 
     private func lockPiece() {
-        tetris.lock()
-        if (tetris.hasFullRows) {
+        if (!tetris.lock()) {
+            current = GameOver
+        } else if (tetris.hasFullRows) {
             current = Running(Duration.millisecond * CLEAR_INTERVAL_MS)
         } else {
             beginPiece(spawned: tetris.spawnNext())
@@ -198,7 +205,7 @@ public enum GameState {
      */
     | Paused(/* remaining */Duration)
     /**
-     * The next piece could not spawn.
+     * A piece locked entirely above the field or the next piece could not spawn.
      */
     | GameOver
 }

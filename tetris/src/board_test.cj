@@ -168,6 +168,27 @@ private class BoardTest {
 @Test
 private class BoardCompactionTest {
     @TestCase
+    private func clearingBottomRowBringsSkylineIntoView() {
+        // arrange
+        let rows = Array<UInt32>(BOARD_ROWS, repeat: 0)
+        rows[SKYLINE_ROW] = 0o23
+        rows[BOARD_ROWS - 1] = 0o2222220000
+        let board = Board(rows)
+        let output = Array<UInt32>(HEIGHT, repeat: 0)
+
+        // act
+        let full = board.lock(ActivePiece(PieceKind(tetromino: I_CODE), row: Int8(BOARD_ROWS - 2)))
+        let count = board.compact(full)
+        board.snapshot(output)
+
+        // assert
+        @Expect(1u64 << (BOARD_ROWS - 1), full)
+        @Expect(1, count)
+        @Expect(0o23, output[0])
+        @Expect(0, board.skyline(ActivePiece(PieceKind.EMPTY)))
+    }
+
+    @TestCase
     private func compactSeparatedRowsPreservesCellKinds() {
         // arrange
         let rows = Array<UInt32>(BOARD_ROWS, repeat: 0)
@@ -178,7 +199,7 @@ private class BoardCompactionTest {
         let board = Board(rows)
 
         // act
-        board.compact(0b101u32 << (BOARD_ROWS - 3))
+        board.compact(0b101u64 << (BOARD_ROWS - 3))
 
         // assert
         @Expect(5, rows[BOARD_ROWS - 1])

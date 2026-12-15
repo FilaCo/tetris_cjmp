@@ -2,7 +2,7 @@ package tetris_ios
 
 import objc.lang.*
 import std.time.MonoTime
-import tetris.{GameSession, HEIGHT}
+import tetris.{GameSession, HEIGHT, WIDTH}
 import tetris_ios.foundation.{NSTimer, NSNotificationCenter, NSNotification, NSString,
     UISceneActivationStateForegroundActive}
 import tetris_ios.foundation.{UIView, CGRect}
@@ -30,6 +30,7 @@ class GameBoardView <: UIView {
             boardBuf: Array(HEIGHT, repeat: 0),
             nextBuf: Array(HEIGHT, repeat: 0),
             highlighted: 0,
+            skyline: 0,
             timer: None,
             deactivation: None,
             lastWidth: 0.0,
@@ -72,7 +73,7 @@ class GameBoardView <: UIView {
      * Draws the board cells intersecting the invalidated rectangle.
      */
     public override func drawRect(rect: CGRect): Unit {
-        drawBoard(BoardLayout.fitting(bounds), rect, boardBuf, highlighted)
+        drawBoard(BoardLayout.fitting(bounds), rect, boardBuf, highlighted, skyline)
     }
 
     var changed: ?(GameSession) -> Unit = None
@@ -125,6 +126,7 @@ class GameBoardView <: UIView {
         private var boardBuf!: Array<UInt32>,
         private var nextBuf!: Array<UInt32>,
         private var highlighted!: UInt32,
+        private var skyline!: UInt32,
 
         private var timer!: ?NSTimer,
         private var deactivation!: ?ObjCId,
@@ -164,6 +166,12 @@ class GameBoardView <: UIView {
         let layout = BoardLayout.fitting(bounds)
         session.snapshot(nextBuf)
         let nextHighlight = session.clearingRows
+
+        let nextSkyline = session.skyline
+        if (skyline != nextSkyline) {
+            skyline = nextSkyline
+            setNeedsDisplayInRect(layout.rect(col: 0, row: SKYLINE_OFFSET, width: WIDTH, height: 1))
+        }
 
         invalidateChanges(before: boardBuf, after: nextBuf,
             previousHighlight: highlighted, nextHighlight: nextHighlight) { col, row, width =>

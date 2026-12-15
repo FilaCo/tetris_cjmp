@@ -4,6 +4,9 @@ import std.time.MonoTime
 import std.unittest.*
 import std.unittest.testmacro.*
 
+private const J_CODE = 6u8
+private const L_CODE = 7u8
+
 @Test
 private class GameSessionTest {
     @TestCase
@@ -17,28 +20,6 @@ private class GameSessionTest {
 
         // assert
         @Expect(Array<UInt32>(HEIGHT, repeat: 0), rows)
-    }
-
-    @TestCase
-    private func newGameSpawnsOneVisibleTetromino() {
-        // arrange
-        let session = GameSession()
-        let rows = Array<UInt32>(HEIGHT, repeat: 0)
-
-        // act
-        session.newGame()
-        session.snapshot(rows)
-
-        // assert
-        var cells = 0
-        for (row in rows) {
-            for (x in 0..WIDTH) {
-                if (((row >> (CELL_BITS * x)) & CELL_MASK) != 0) {
-                    cells++
-                }
-            }
-        }
-        @Expect(CELLS_PER_TETROMINO, cells)
     }
 
     @TestCase[left in [true, false]]
@@ -133,6 +114,17 @@ private class FixedSource <: PieceSource {
     FixedSource(private let kind: Byte) {}
 }
 
+private class StackSource <: PieceSource {
+    public func reset(): Unit { count = 0 }
+
+    public func next(): PieceKind {
+        count++
+        PieceKind(tetromino: if (count <= bars) { I_CODE } else { O_CODE })
+    }
+
+    StackSource(private let bars: Int64, private var count!: Int64 = 0) {}
+}
+
 private class SequenceSource <: PieceSource {
     public func reset(): Unit { code = I_CODE }
 
@@ -165,6 +157,108 @@ private class GameSessionCycleTest {
         let rows = Array<UInt32>(HEIGHT, repeat: 0)
         game.snapshot(rows)
         rows
+    }
+
+    @TestCase[index in 0..TETROMINO_COUNT]
+    private func entryShowsOnlyTheBottomRowUntilGravity(index: Int64) {
+        // arrange
+        // One octal digit per cell, with the leftmost column in the low bits.
+        let top: Array<UInt32> = [0, 0o220000, 0o30000, 0o440000, 0o55000, 0o6000, 0o700000]
+        let bottom: Array<UInt32> = [0o1111000, 0o220000, 0o333000, 0o44000, 0o550000, 0o666000, 0o777000]
+        let game = GameSession(Tetris<PieceSource>(FixedSource(Byte(index + 1))))
+
+        // act
+        game.newGame()
+        let entry = image(game)
+        let skyline = game.skyline
+        game.advance(Duration.millisecond * (GRAVITY_INTERVAL_MS - 1))
+        let waiting = image(game)
+        game.advance(Duration.millisecond)
+        let visible = image(game)
+
+        // assert
+        let expected = Array<UInt32>(HEIGHT, repeat: 0)
+        expected[0] = bottom[index]
+        @Expect(top[index], skyline)
+        @Expect(0, game.skyline)
+        @Expect(expected, entry)
+        @Expect(entry, waiting)
+        expected[0] = top[index]
+        expected[1] = bottom[index]
+        @Expect(expected, visible)
+    }
+
+    @TestCase
+    private func partialLockBlocksOverlappingSpawn() {
+        // arrange
+        let game = GameSession(Tetris<PieceSource>(StackSource(HEIGHT - 1)))
+        game.newGame()
+        for (_ in 0..(HEIGHT - 1)) {
+            game.apply(HardDrop)
+        }
+        @Assert(if (let Running(_) <- game.state) { true } else { false })
+
+        // act
+        game.apply(HardDrop)
+
+        // assert
+        @Expect(if (let GameOver <- game.state) { true } else { false })
+        @Expect(0o220000, game.skyline)
+        @Expect(0o220000, image(game)[0])
+    }
+
+    @TestCase[bars in [HEIGHT - 1, HEIGHT]]
+    private func onlyFullyHiddenLocksEndPlay(bars: Int64) {
+        // arrange
+        let hidden = bars == HEIGHT
+        let game = GameSession(Tetris<PieceSource>(StackSource(bars)))
+        game.newGame()
+        for (_ in 0..bars) {
+            for (_ in 0..WIDTH) {
+                game.apply(MoveLeft)
+            }
+            if (hidden) { game.apply(MoveRight) }
+            game.apply(HardDrop)
+        }
+
+        // Lock O in columns 2-3, clear of the next spawn in columns 4-5.
+        // A full stack extends to column 4 to block the automatic entry step.
+        game.apply(MoveLeft)
+        game.apply(MoveLeft)
+        @Assert(0o2200, game.skyline)
+
+        // act
+        game.apply(HardDrop)
+
+        // assert
+        if (hidden) {
+            @Expect(if (let GameOver <- game.state) { true } else { false })
+            @Expect(0o2200, game.skyline)
+        } else {
+            @Expect(if (let Running(_) <- game.state) { true } else { false })
+            @Expect(0o222200, game.skyline)
+            @Expect(0o222200, image(game)[0])
+        }
+    }
+
+    @TestCase[code in [J_CODE, L_CODE]]
+    private func horizontalSpawnReturnsFromRightOrientationAtLeftWall(code: Byte) {
+        // arrange
+        let game = GameSession(Tetris<PieceSource>(FixedSource(code)))
+        game.newGame()
+        game.apply(SoftDrop)
+        game.apply(RotateCw)
+        for (_ in 0..WIDTH) {
+            game.apply(MoveLeft)
+        }
+
+        // act
+        game.apply(RotateCcw)
+        let rows = image(game)
+
+        // assert
+        @Expect(if (code == J_CODE) { 0o6u32 } else { 0o700u32 }, rows[0])
+        @Expect(if (code == J_CODE) { 0o666u32 } else { 0o777u32 }, rows[1])
     }
 
     @TestCase[rows in [0, 1, 2, 3, 4]]
@@ -222,7 +316,7 @@ private class GameSessionCycleTest {
             @Expect(ActivePiece(PieceKind(tetromino: UInt8(i + 2))).boardMask(), before[i])
             @Expect(ActivePiece(PieceKind(tetromino: UInt8(i + 3))).boardMask(), after[i])
         }
-        @Expect(if (let O <- cellAt(spawned[1], WIDTH / 2 + 1)) { true } else { false })
+        @Expect(if (let O <- cellAt(spawned[0], WIDTH / 2)) { true } else { false })
     }
 
     @TestCase
@@ -248,7 +342,7 @@ private class GameSessionCycleTest {
         @Expect(if (let Paused(time) <- pausedState) { time == Duration.millisecond } else { false })
         @Expect(before, duringPause)
         @Expect(if (let Running(time) <- game.state) { time == Duration.millisecond * GRAVITY_INTERVAL_MS } else { false })
-        @Expect(before[1], image(game)[2])
+        @Expect(before[0], image(game)[1])
     }
 
     @TestCase
@@ -272,7 +366,7 @@ private class GameSessionCycleTest {
         @Expect(0, game.clearingRows)
         @Expect(Some(Duration.millisecond * GRAVITY_INTERVAL_MS), gravity)
         @Expect(0, spawned[HEIGHT - 1])
-        @Expect(spawned[1] != image(game)[1])
+        @Expect(spawned[0] != image(game)[0])
     }
 
     @TestCase
@@ -306,8 +400,9 @@ private class GameSessionCycleTest {
         @Expect(full, afterResume)
         @Expect(0, compactedMask)
         @Expect(0, spawned[HEIGHT - 1])
-        @Expect(spawned[1] != 0)
-        @Expect(0, image(game)[1])
+        @Expect(spawned[0] != 0)
+        @Expect(0, spawned[1])
+        @Expect(spawned[0], image(game)[1])
     }
 
     @TestCase
@@ -330,7 +425,7 @@ private class GameSessionCycleTest {
         game.advance(Duration.millisecond)
         let afterGravity = image(game)
 
-        for (_ in 0..HEIGHT) {
+        for (_ in 0..(HEIGHT + 1)) {
             game.apply(HardDrop)
         }
         let finalState = game.state
@@ -339,7 +434,7 @@ private class GameSessionCycleTest {
 
         // assert
         @Expect(moved, beforeGravity)
-        @Expect(initial[1], afterGravity[3])
+        @Expect(initial[0], afterGravity[2])
         @Expect(if (let GameOver <- finalState) { true } else { false })
         @Expect(initial, image(game))
     }
@@ -358,7 +453,7 @@ private class GameSessionCycleTest {
         game.apply(RotateCcw)
 
         // assert
-        @Expect(0o1111, image(game)[1])
+        @Expect(0o1111, image(game)[0])
     }
 
     @TestCase
@@ -366,15 +461,16 @@ private class GameSessionCycleTest {
         // arrange
         let game = GameSession(Tetris<PieceSource>(FixedSource(I_CODE)))
         game.newGame()
-        game.advance(Duration.millisecond * ((HEIGHT - 2) * GRAVITY_INTERVAL_MS))
+        game.advance(Duration.millisecond * ((HEIGHT - 1) * GRAVITY_INTERVAL_MS))
 
         // act
         game.apply(RotateCw)
         let rows = image(game)
 
         // assert
+        let kickedColumn = WIDTH / 2 + 1
         for (y in (HEIGHT - MASK_SIDE)..HEIGHT) {
-            @Expect(1u32 << (CELL_BITS * 8), rows[y])
+            @Expect(1u32 << (CELL_BITS * kickedColumn), rows[y])
         }
     }
 
@@ -394,10 +490,8 @@ private class GameSessionCycleTest {
             game.apply(HardDrop)
         }
         game.apply(RotateCw)
-        for (_ in 0..3) {
-            game.apply(MoveLeft)
-        }
-        game.advance(Duration.millisecond * ((HEIGHT - MASK_SIDE) * GRAVITY_INTERVAL_MS))
+        game.apply(MoveLeft)
+        game.advance(Duration.millisecond * ((HEIGHT - MASK_SIDE + 1) * GRAVITY_INTERVAL_MS))
         let before = image(game)
 
         // act
