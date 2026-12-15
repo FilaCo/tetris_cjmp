@@ -1,0 +1,570 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		8AB7EEC8266F1D5BA0F94533 /* TetrisKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 141F4B7530C97D6F0098564D /* TetrisKit.framework */; };
+		D3248DF6E9DEDDFD951780DF /* libc++.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 9A311D9139BAF8A6FF54228D /* libc++.tbd */; };
+		E696904B70EF4162C991A0A1 /* TetrisUIView.h in Headers */ = {isa = PBXBuildFile; fileRef = 121F3E28F2FC00A4E2811255 /* TetrisUIView.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		E74853A920F5B03044F277D2 /* TetrisUIView.m in Sources */ = {isa = PBXBuildFile; fileRef = D73E2DEC374785FC2D724A1F /* TetrisUIView.m */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		EB7CE88888049E07612B8B56 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3488588186D7683E5BA8566C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 141F4B7430C97D6F0098564D;
+			remoteInfo = TetrisKit;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		121F3E28F2FC00A4E2811255 /* TetrisUIView.h */ = {isa = PBXFileReference; name = TetrisUIView.h; path = ../tetris_ios/target/generated/TetrisUIView.h; sourceTree = SOURCE_ROOT; };
+		141F4B7530C97D6F0098564D /* TetrisKit.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = TetrisKit.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		14C3198130C963940009C07F /* tetris.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = tetris.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		9A311D9139BAF8A6FF54228D /* libc++.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = "libc++.tbd"; path = "usr/lib/libc++.tbd"; sourceTree = SDKROOT; };
+		D73E2DEC374785FC2D724A1F /* TetrisUIView.m */ = {isa = PBXFileReference; name = TetrisUIView.m; path = ../tetris_ios/target/generated/TetrisUIView.m; sourceTree = SOURCE_ROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		77294357CD7CE1759AB3CF80 /* Exceptions for "TetrisKit" folder in "TetrisKit" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			publicHeaders = (
+				FoundationBindings/UIView.h,
+				TetrisKit.h,
+			);
+			target = 141F4B7430C97D6F0098564D /* TetrisKit */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		297964772442631216FCA0D9 /* tetris */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = tetris;
+			sourceTree = "<group>";
+		};
+		3EA279C3BAA54D8A7B42FFDB /* TetrisKit */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				77294357CD7CE1759AB3CF80 /* Exceptions for "TetrisKit" folder in "TetrisKit" target */,
+			);
+			path = TetrisKit;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		0B17E75A262A1C43718D38B3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+		C9CA43754B6AE8F4038EAFE6 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+				8AB7EEC8266F1D5BA0F94533 /* TetrisKit.framework in Frameworks */,
+				D3248DF6E9DEDDFD951780DF /* libc++.tbd in Frameworks */,
+			);
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		3AD4433CE714D40B15AF0D25 = {
+			isa = PBXGroup;
+			children = (
+				121F3E28F2FC00A4E2811255 /* TetrisUIView.h */,
+				D73E2DEC374785FC2D724A1F /* TetrisUIView.m */,
+				297964772442631216FCA0D9 /* tetris */,
+				3EA279C3BAA54D8A7B42FFDB /* TetrisKit */,
+				A779D12E74065C28EEDF7B2C /* Frameworks */,
+				CB830017B1FE54A0D0316C1F /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A779D12E74065C28EEDF7B2C /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				9A311D9139BAF8A6FF54228D /* libc++.tbd */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		CB830017B1FE54A0D0316C1F /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				14C3198130C963940009C07F /* tetris.app */,
+				141F4B7530C97D6F0098564D /* TetrisKit.framework */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXHeadersBuildPhase section */
+		1E77291BCC70312CEB2B653B /* Headers */ = {
+			isa = PBXHeadersBuildPhase;
+			files = (
+				E696904B70EF4162C991A0A1 /* TetrisUIView.h in Headers */,
+			);
+		};
+/* End PBXHeadersBuildPhase section */
+
+/* Begin PBXNativeTarget section */
+		141F4B7430C97D6F0098564D /* TetrisKit */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = ABF5388D691ACA4B6C8200CE /* Build configuration list for PBXNativeTarget "TetrisKit" */;
+			buildPhases = (
+				3DAFBD650C569E304442ACDC /* Run Script */,
+				1E77291BCC70312CEB2B653B /* Headers */,
+				530C077957E5DE61B9EC7ADB /* Sources */,
+				0B17E75A262A1C43718D38B3 /* Frameworks */,
+				3A2E5E4BD2474459680BE0DB /* Resources */,
+			);
+			buildRules = (
+			);
+			fileSystemSynchronizedGroups = (
+				3EA279C3BAA54D8A7B42FFDB /* TetrisKit */,
+			);
+			name = TetrisKit;
+			productName = TetrisKit;
+			productReference = 141F4B7530C97D6F0098564D /* TetrisKit.framework */;
+			productType = "com.apple.product-type.framework";
+		};
+		14C3198030C963940009C07F /* tetris */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 91CBB5D67ADF7A9698934E1B /* Build configuration list for PBXNativeTarget "tetris" */;
+			buildPhases = (
+				D5312F0EE5E57FD159392E6D /* Sources */,
+				C9CA43754B6AE8F4038EAFE6 /* Frameworks */,
+				7E80E4146B2C08910C1C924C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7DA93A1424CE731EDE5E10E8 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				297964772442631216FCA0D9 /* tetris */,
+			);
+			name = tetris;
+			productName = tetris;
+			productReference = 14C3198130C963940009C07F /* tetris.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		3488588186D7683E5BA8566C /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2720;
+				LastUpgradeCheck = 2720;
+				TargetAttributes = {
+					141F4B7430C97D6F0098564D = {
+						LastSwiftMigration = 2720;
+					};
+				};
+			};
+			buildConfigurationList = 59C9282EAE52A44786653ADD /* Build configuration list for PBXProject "tetris" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 3AD4433CE714D40B15AF0D25;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = CB830017B1FE54A0D0316C1F /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				14C3198030C963940009C07F /* tetris */,
+				141F4B7430C97D6F0098564D /* TetrisKit */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		3A2E5E4BD2474459680BE0DB /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		7E80E4146B2C08910C1C924C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		3DAFBD650C569E304442ACDC /* Run Script */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			name = "Run Script";
+			outputPaths = (
+				"$(TETRIS_CJ_ARTIFACT)",
+				"$(TETRIS_OBJC_INTEROP_OUTPUT_DIR)/TetrisUIView.h",
+				"$(TETRIS_OBJC_INTEROP_OUTPUT_DIR)/TetrisUIView.m",
+			);
+			shellPath = /bin/sh;
+			shellScript = (
+				"exec /bin/bash \"$SRCROOT/../tetris_ios/scripts/xcode-build.sh\"",
+				"",
+			);
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		530C077957E5DE61B9EC7ADB /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+				E74853A920F5B03044F277D2 /* TetrisUIView.m in Sources */,
+			);
+		};
+		D5312F0EE5E57FD159392E6D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		7DA93A1424CE731EDE5E10E8 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 141F4B7430C97D6F0098564D /* TetrisKit */;
+			targetProxy = EB7CE88888049E07612B8B56 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		2D49EB658A703F3D66FDE04A /* Debug configuration for PBXProject "tetris" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = A9CR6G7KS8;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		6C52C8427BC1591B85955636 /* Release configuration for PBXNativeTarget "TetrisKit" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUILD_LIBRARY_FOR_DISTRIBUTION = YES;
+				CANGJIE_HOME = "$(HOME)/.cangjie";
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DEVELOPMENT_TEAM = A9CR6G7KS8;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				ENABLE_MODULE_VERIFIER = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = "$(SRCROOT)/TetrisKit/FoundationBindings";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MACH_O_TYPE = staticlib;
+				MARKETING_VERSION = 1.0;
+				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
+				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu17 gnu++20";
+				OTHER_LIBTOOLFLAGS = "$(inherited) $(TETRIS_CJ_ARTIFACT)";
+				PRODUCT_BUNDLE_IDENTIFIER = dev.filaco.TetrisKit;
+				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				STRIP_INSTALLED_PRODUCT = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_INSTALL_MODULE = YES;
+				SWIFT_INSTALL_OBJC_HEADER = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TETRIS_CJ_ARTIFACT = "$(SRCROOT)/../tetris_ios/target/$(TETRIS_CJ_TARGET)/release/libtetris_ios_bundled.a";
+				TETRIS_CJ_TARGET = "aarch64-apple-ios";
+				"TETRIS_CJ_TARGET[sdk=iphonesimulator*]" = "aarch64-apple-ios-simulator";
+				TETRIS_OBJC_INTEROP_OUTPUT_DIR = "$(SRCROOT)/../tetris_ios/target/generated";
+				VERSIONING_SYSTEM = "apple-generic";
+				VERSION_INFO_PREFIX = "";
+			};
+			name = Release;
+		};
+		8830E9F983618421A1E467B6 /* Release configuration for PBXNativeTarget "tetris" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CANGJIE_HOME = "$(HOME)/.cangjie";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = A9CR6G7KS8;
+				ENABLE_DEBUG_DYLIB = NO;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				LD_GENERATE_MAP_FILE = NO;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.filaco.tetris;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		91B27B5515154E0A985FB767 /* Debug configuration for PBXNativeTarget "TetrisKit" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUILD_LIBRARY_FOR_DISTRIBUTION = YES;
+				CANGJIE_HOME = "$(HOME)/.cangjie";
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DEVELOPMENT_TEAM = A9CR6G7KS8;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				ENABLE_MODULE_VERIFIER = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = "$(SRCROOT)/TetrisKit/FoundationBindings";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MACH_O_TYPE = staticlib;
+				MARKETING_VERSION = 1.0;
+				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
+				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu17 gnu++20";
+				OTHER_LIBTOOLFLAGS = "$(inherited) $(TETRIS_CJ_ARTIFACT)";
+				PRODUCT_BUNDLE_IDENTIFIER = dev.filaco.TetrisKit;
+				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				STRIP_INSTALLED_PRODUCT = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_INSTALL_MODULE = YES;
+				SWIFT_INSTALL_OBJC_HEADER = NO;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TETRIS_CJ_ARTIFACT = "$(SRCROOT)/../tetris_ios/target/$(TETRIS_CJ_TARGET)/release/libtetris_ios_bundled.a";
+				TETRIS_CJ_TARGET = "aarch64-apple-ios";
+				"TETRIS_CJ_TARGET[sdk=iphonesimulator*]" = "aarch64-apple-ios-simulator";
+				TETRIS_OBJC_INTEROP_OUTPUT_DIR = "$(SRCROOT)/../tetris_ios/target/generated";
+				VERSIONING_SYSTEM = "apple-generic";
+				VERSION_INFO_PREFIX = "";
+			};
+			name = Debug;
+		};
+		C5573A7D30062F5C685FE195 /* Release configuration for PBXProject "tetris" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = A9CR6G7KS8;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		C7B41B10DE83C2502446D588 /* Debug configuration for PBXNativeTarget "tetris" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CANGJIE_HOME = "$(HOME)/.cangjie";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = A9CR6G7KS8;
+				ENABLE_DEBUG_DYLIB = NO;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.filaco.tetris;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		59C9282EAE52A44786653ADD /* Build configuration list for PBXProject "tetris" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2D49EB658A703F3D66FDE04A /* Debug configuration for PBXProject "tetris" */,
+				C5573A7D30062F5C685FE195 /* Release configuration for PBXProject "tetris" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		91CBB5D67ADF7A9698934E1B /* Build configuration list for PBXNativeTarget "tetris" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C7B41B10DE83C2502446D588 /* Debug configuration for PBXNativeTarget "tetris" */,
+				8830E9F983618421A1E467B6 /* Release configuration for PBXNativeTarget "tetris" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		ABF5388D691ACA4B6C8200CE /* Build configuration list for PBXNativeTarget "TetrisKit" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				91B27B5515154E0A985FB767 /* Debug configuration for PBXNativeTarget "TetrisKit" */,
+				6C52C8427BC1591B85955636 /* Release configuration for PBXNativeTarget "TetrisKit" */,
+			);
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 3488588186D7683E5BA8566C /* Project object */;
+	validationLevel = 1;
+}

@@ -22,6 +22,8 @@ flowchart LR
 
 The boundary between a platform module and the core is `GameSession`. The platform module creates a session and calls `newGame()` to start it. When input arrives, the module translates it into a `GameAction` and calls `apply`. The core decides whether the action changes the game state. For example, the platform interprets a drag as a request to move left, while the core checks whether the piece fits at the new position. [Session API](../tetris/src/game_session.cj) · [Game rules](../tetris/src/tetris.cj)
 
+The view sends `Pause` when its scene becomes inactive and sends `Resume` only if the scene interrupted a running game. It passes monotonic timestamps to `tick` before applying input and when a timer fires. The session accounts for elapsed time and exposes `nextStep`, the delay for the next one-shot timer. Only a running session has a pending step. The view reschedules after input because a drop can change the pending deadline.
+
 To display the result, the platform module can call `snapshot` with a reusable buffer. The core fills it with the visible board, including the active piece. The caller can then draw the occupied cells using platform coordinates and drawing APIs.
 
 The interface between the native app and its platform module varies by platform.

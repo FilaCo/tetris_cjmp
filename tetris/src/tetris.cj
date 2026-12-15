@@ -42,9 +42,9 @@ class Tetris<T> where T <: PieceSource {
         place(candidate)
     }
 
-    func tryMoveLeft() { move(-1, 0) }
-    func tryMoveRight() { move(1, 0) }
-    func tryMoveDown() { move(0, 1) }
+    func tryMoveLeft() { move(dx: -1, dy: 0) }
+    func tryMoveRight() { move(dx: 1, dy: 0) }
+    func tryMoveDown() { move(dx: 0, dy: 1) }
 
     func drop() {
         while (tryMoveDown()) {}
@@ -106,7 +106,7 @@ class Tetris<T> where T <: PieceSource {
         true
     }
 
-    private func move(dx: Int8, dy: Int8) {
+    private func move(dx!: Int8, dy!: Int8) {
         place(ActivePiece(activePiece.kind, row: activePiece.row + dy, col: activePiece.col + dx))
     }
 }

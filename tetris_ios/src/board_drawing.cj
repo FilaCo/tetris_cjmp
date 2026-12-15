@@ -15,7 +15,7 @@ func drawBoard(layout: BoardLayout, rect: CGRect, board: Array<UInt32>, highligh
         for (col in 0..WIDTH) {
             let tile = tileFor(cellAt(rowBits, col)) ?? continue
 
-            let cell = layout.rect(col, row, 1, 1)
+            let cell = layout.rect(col: col, row: row, width: 1, height: 1)
             if (!intersects(cell, rect)) { continue }
             if (rowHighlighted) {
                 fillRect(cell, UIColor.whiteColor)

@@ -18,7 +18,7 @@ private let testColumns = -MASK_SIDE..(WIDTH + 2)
 private let testRows = -MASK_SIDE..(BOARD_ROWS + 2)
 
 private struct Placement {
-    const Placement(let original: UInt16, let aligned: UInt16, let row: Int8, let col: Int8) {}
+    const Placement(let original!: UInt16, let aligned!: UInt16, let row!: Int8, let col!: Int8) {}
 }
 
 @Test
@@ -38,16 +38,16 @@ private class BoardTest {
      */
     private static let queries = Array<Placement>(BENCH_SAMPLE_COUNT, { _ =>
         let key = rng.nextUInt8(Byte(PLAYABLE_KEY_COUNT)) + FIRST_PIECE_KEY
-        let row = sampleCoordinate(rng, -EDGE_OVERHANG, BOARD_ROWS + EDGE_OVERHANG - 1)
-        let col = sampleCoordinate(rng, -EDGE_OVERHANG, WIDTH + 1)
+        let row = sampleCoordinate(rng, first: -EDGE_OVERHANG, last: BOARD_ROWS + EDGE_OVERHANG - 1)
+        let col = sampleCoordinate(rng, first: -EDGE_OVERHANG, last: WIDTH + 1)
         let piece = ActivePiece(PieceKind(key))
-        Placement(matchedMask(piece.kind.packed), piece.boardMask(), row, col)
+        Placement(original: matchedMask(piece.kind.packed), aligned: piece.boardMask(), row: row, col: col)
     })
     private static let pieces = Array<ActivePiece>(BENCH_SAMPLE_COUNT, { _ =>
         let key = rng.nextUInt8(Byte(PLAYABLE_KEY_COUNT)) + FIRST_PIECE_KEY
         ActivePiece(PieceKind(key),
-            row: sampleCoordinate(rng, 0, BOARD_ROWS - MASK_SIDE),
-            col: sampleCoordinate(rng, 0, WIDTH - MASK_SIDE))
+            row: sampleCoordinate(rng, first: 0, last: BOARD_ROWS - MASK_SIDE),
+            col: sampleCoordinate(rng, first: 0, last: WIDTH - MASK_SIDE))
     })
 
     private BoardTest(private let output: Array<UInt32>, private var checksum: Int64) {}
@@ -100,7 +100,7 @@ private class BoardTest {
         let expected = Array<UInt32>(HEIGHT, repeat: 0)
 
         // act
-        snapshotOriginal(rows, piece, expected)
+        snapshotOriginal(rows, piece, into: expected)
         board.snapshot(output, active: piece)
 
         // assert
@@ -153,7 +153,7 @@ private class BoardTest {
     private func snapshotOriginalBatch() {
         var total = 0
         for (i in 0..pieces.size) {
-            snapshotOriginal(occupied, pieces[i], output)
+            snapshotOriginal(occupied, pieces[i], into: output)
             total += Int64(output[i % output.size])
         }
         checksum = total
@@ -182,7 +182,7 @@ private class BoardCompactionTest {
     }
 }
 
-private func sampleCoordinate(rng: Random, first: Int64, last: Int64) {
+private func sampleCoordinate(rng: Random, first!: Int64, last!: Int64) {
     Int8(first + Int64(rng.nextUInt8(Byte(last - first + 1))))
 }
 
@@ -239,7 +239,7 @@ private const func reverse4(nibble: UInt16): UInt16 {
     }
 }
 
-private func snapshotOriginal(rows: Array<UInt32>, piece: ActivePiece, into: Array<UInt32>) {
+private func snapshotOriginal(rows: Array<UInt32>, piece: ActivePiece, into!: Array<UInt32>) {
     if (into.size != HEIGHT) {
         throw IllegalArgumentException("Expected ${HEIGHT} rows")
     }

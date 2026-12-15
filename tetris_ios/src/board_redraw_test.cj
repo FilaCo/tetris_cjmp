@@ -15,7 +15,7 @@ private class BoardRedrawTest {
         let regions = ArrayList<(Int64, Int64, Int64)>()
 
         // act
-        invalidateChanges(before, after, 0, 0) { col, row, width =>
+        invalidateChanges(before: before, after: after, previousHighlight: 0, nextHighlight: 0) { col, row, width =>
             regions.add((col, row, width))
         }
 
@@ -36,7 +36,8 @@ private class BoardRedrawTest {
         let regions = ArrayList<(Int64, Int64, Int64)>()
 
         // act
-        invalidateChanges(rows, rows, previous, previous ^ rowBit) { col, row, width =>
+        invalidateChanges(before: rows, after: rows,
+            previousHighlight: previous, nextHighlight: previous ^ rowBit) { col, row, width =>
             regions.add((col, row, width))
         }
 

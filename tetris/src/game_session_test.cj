@@ -1,5 +1,6 @@
 package tetris
 
+import std.time.MonoTime
 import std.unittest.*
 import std.unittest.testmacro.*
 
@@ -50,7 +51,7 @@ private class GameSessionTest {
         session.snapshot(before)
 
         // act
-        session.apply(if (left) { GameAction.MoveLeft } else { GameAction.MoveRight })
+        session.apply(if (left) { MoveLeft } else { MoveRight })
         session.snapshot(after)
 
         // assert
@@ -70,7 +71,7 @@ private class GameSessionTest {
         session.snapshot(before)
 
         // act
-        session.apply(GameAction.Resume)
+        session.apply(Resume)
         session.snapshot(after)
 
         // assert
@@ -132,6 +133,18 @@ private class FixedSource <: PieceSource {
 
 @Test
 private class GameSessionCycleTest {
+    private func fillBottomRows(game: GameSession) {
+        for (x in 0..(WIDTH / 2)) {
+            for (_ in 0..WIDTH) {
+                game.apply(MoveLeft)
+            }
+            for (_ in 0..(2 * x)) {
+                game.apply(MoveRight)
+            }
+            game.apply(HardDrop)
+        }
+    }
+
     private func image(game: GameSession) {
         let rows = Array<UInt32>(HEIGHT, repeat: 0)
         game.snapshot(rows)
@@ -158,10 +171,34 @@ private class GameSessionCycleTest {
         game.advance(Duration.millisecond)
 
         // assert
-        @Expect(if (let GameState.Paused(time) <- pausedState) { time == Duration.millisecond } else { false })
+        @Expect(if (let Paused(time) <- pausedState) { time == Duration.millisecond } else { false })
         @Expect(before, duringPause)
-        @Expect(if (let GameState.Running(time) <- game.state) { time == Duration.millisecond * GRAVITY_INTERVAL_MS } else { false })
+        @Expect(if (let Running(time) <- game.state) { time == Duration.millisecond * GRAVITY_INTERVAL_MS } else { false })
         @Expect(before[1], image(game)[2])
+    }
+
+    @TestCase
+    private func clockSchedulesGravityAfterClearingRows() {
+        // arrange
+        let game = GameSession(Tetris<PieceSource>(FixedSource(O_CODE)))
+        let start = MonoTime.now()
+        game.newGame(now: start)
+        fillBottomRows(game)
+        let delay = game.nextStep
+
+        // act
+        let cleared = game.tick(start + Duration.millisecond * CLEAR_INTERVAL_MS)
+        let gravity = game.nextStep
+        let spawned = image(game)
+        game.apply(MoveRight)
+
+        // assert
+        @Expect(Some(Duration.millisecond * CLEAR_INTERVAL_MS), delay)
+        @Expect(cleared)
+        @Expect(0, game.clearingRows)
+        @Expect(Some(Duration.millisecond * GRAVITY_INTERVAL_MS), gravity)
+        @Expect(0, spawned[HEIGHT - 1])
+        @Expect(spawned[1] != image(game)[1])
     }
 
     @TestCase
@@ -171,15 +208,7 @@ private class GameSessionCycleTest {
         game.newGame()
 
         // act
-        for (x in 0..(WIDTH / 2)) {
-            for (_ in 0..WIDTH) {
-                game.apply(MoveLeft)
-            }
-            for (_ in 0..(2 * x)) {
-                game.apply(MoveRight)
-            }
-            game.apply(HardDrop)
-        }
+        fillBottomRows(game)
 
         let full = image(game)
         let clearingMask = game.clearingRows
@@ -237,7 +266,7 @@ private class GameSessionCycleTest {
         // assert
         @Expect(moved, beforeGravity)
         @Expect(initial[1], afterGravity[3])
-        @Expect(if (let GameState.GameOver <- finalState) { true } else { false })
+        @Expect(if (let GameOver <- finalState) { true } else { false })
         @Expect(initial, image(game))
     }
 

@@ -1,5 +1,7 @@
 package tetris
 
+import std.time.MonoTime
+
 const GRAVITY_INTERVAL_MS = 800
 const CLEAR_INTERVAL_MS = 200
 
@@ -27,23 +29,38 @@ public class GameSession {
     public prop clearingRows: UInt32 { get() { tetris.clearingRows } }
 
     /**
+     * Delay until the next board change while the clock is active.
+     */
+    public prop nextStep: ?Duration {
+        get() {
+            if (let Running(time) <- current) { return time }
+            None
+        }
+    }
+
+    /**
      * Start a new game.
      */
     @Frozen
-    public func newGame(): Unit {
+    public func newGame(now!: MonoTime = MonoTime.now()): Unit {
+        lastTick = now
         beginPiece(spawned: tetris.start())
     }
 
     /**
-     * Apply an input action to the game state.
+     * Apply an action, optionally advancing to its timestamp first.
      */
     @Frozen
-    public func apply(action: GameAction): Unit {
+    public func apply(action: GameAction, at!: ?MonoTime = None): Unit {
+        if (let Some(now) <- at) { tick(now) }
         match (current) {
             case Paused(remaining) =>
-                if (let GameAction.Resume <- action) { current = Running(remaining) }
+                if (let Resume <- action) {
+                    lastTick = at ?? MonoTime.now()
+                    current = Running(remaining)
+                }
             case Running(remaining) =>
-                if (let GameAction.Pause <- action) {
+                if (let Pause <- action) {
                     current = Paused(remaining)
                 } else if (!tetris.hasFullRows) {
                     movePiece(action)
@@ -53,7 +70,19 @@ public class GameSession {
     }
 
     /**
-     * Advance the current game phase by elapsed time.
+     * Advance before input and on timer callbacks. Returns true when a step ran.
+     */
+    public func tick(now: MonoTime): Bool {
+        let remaining = nextStep ?? return false
+        if (now <= lastTick) { return false }
+        let elapsed = now - lastTick
+        lastTick = now
+        advance(elapsed)
+        elapsed >= remaining
+    }
+
+    /**
+     * Advance the current game phase by elapsed time. Use this for manually driven sessions.
      */
     @Frozen
     public func advance(elapsed: Duration): Unit {
@@ -88,13 +117,14 @@ public class GameSession {
 
     @Frozen
     init(tetris: Tetris<PieceSource>) {
-        this(tetris, GameState.Idle)
+        this(tetris, Idle, MonoTime.now())
     }
 
     @Frozen
     private GameSession(
         private let tetris: Tetris<PieceSource>,
         private var current: GameState,
+        private var lastTick: MonoTime,
     ) {}
 
     private func movePiece(action: GameAction) {

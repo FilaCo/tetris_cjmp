@@ -2,8 +2,10 @@ closure-depth = 0
 
 [sources.foundation]
 arguments = [
-    "-target", "@CLANG_TRIPLE@", 
-    "-isysroot", "@SDK@", 
+    "-target", "@CLANG_TRIPLE@",
+    "-isysroot", "@SDK@",
+    "-DTARGET_OS_IPHONE=1",
+    "-DTARGET_OS_IOS=1",
     "-I", "@RES_DIR@/include",
     "-F@SDK@/System/Library/SubFrameworks",
 ]
@@ -14,5 +16,5 @@ paths = [
 ]
 [[packages]]
 package-name = "tetris_ios.foundation"
-filters = { include = ["NSObject|NSString|UIView|UIResponder|CGRect|CGPoint|CGSize|CGFloat|UIColor|UIImage|UIRectFill|UITouch|UIEvent|NSSet"] }
+filters = { include = ["NSObject|NSString|UIView|UIResponder|CGRect|CGPoint|CGSize|CGFloat|UIColor|UIImage|UIRectFill|UITouch|UIEvent|NSTimeInterval|NSSet|NSTimer|UIWindow|UIWindowScene|UIScene|UISceneActivationState|NSNotificationCenter|NSNotification|NSNotificationName|NSOperationQueue"] }
 output-path = "@OUTPUT_PATH@"
