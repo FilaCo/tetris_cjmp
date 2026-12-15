@@ -6,6 +6,21 @@ import std.unittest.testmacro.*
 @Test
 private class MenuStateTest {
     @TestCase
+    private func settingsReturnToTheirEntryScreen() {
+        // arrange
+        let fromTitle = MenuState.Settings
+        let fromPause = MenuState.PauseSettings
+
+        // act
+        let title = fromTitle.cancel()
+        let paused = fromPause.cancel()
+
+        // assert
+        @Expect(if (let Title <- title) { true } else { false })
+        @Expect(if (let PauseMenu <- paused) { true } else { false })
+    }
+
+    @TestCase
     private func liveGameRequiresConfirmation() {
         // arrange
         let paused = MenuState.PauseMenu

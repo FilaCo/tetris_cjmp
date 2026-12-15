@@ -8,14 +8,16 @@
 
 /* Begin PBXBuildFile section */
 		8AB7EEC8266F1D5BA0F94533 /* TetrisKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 141F4B7530C97D6F0098564D /* TetrisKit.framework */; };
-		D3248DF6E9DEDDFD951780DF /* libc++.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 9A311D9139BAF8A6FF54228D /* libc++.tbd */; };
-		E696904B70EF4162C991A0A1 /* TetrisUIView.h in Headers */ = {isa = PBXBuildFile; fileRef = 121F3E28F2FC00A4E2811255 /* TetrisUIView.h */; settings = {ATTRIBUTES = (Public, ); }; };
-		E74853A920F5B03044F277D2 /* TetrisUIView.m in Sources */ = {isa = PBXBuildFile; fileRef = D73E2DEC374785FC2D724A1F /* TetrisUIView.m */; };
-		F74853A920F5B03044F277D2 /* GameBoardView.m in Sources */ = {isa = PBXBuildFile; fileRef = F73E2DEC374785FC2D724A1F /* GameBoardView.m */; };
 		A04853A920F5B03044F277D2 /* GameButton.m in Sources */ = {isa = PBXBuildFile; fileRef = A03E2DEC374785FC2D724A1F /* GameButton.m */; };
 		A14853A920F5B03044F277D2 /* PiecePreview.m in Sources */ = {isa = PBXBuildFile; fileRef = A13E2DEC374785FC2D724A1F /* PiecePreview.m */; };
 		A24853A920F5B03044F277D2 /* GameHUD.m in Sources */ = {isa = PBXBuildFile; fileRef = A23E2DEC374785FC2D724A1F /* GameHUD.m */; };
 		A34853A920F5B03044F277D2 /* GameMenu.m in Sources */ = {isa = PBXBuildFile; fileRef = A33E2DEC374785FC2D724A1F /* GameMenu.m */; };
+		A44853A920F5B03044F277D2 /* GameLogo.m in Sources */ = {isa = PBXBuildFile; fileRef = A43E2DEC374785FC2D724A1F /* GameLogo.m */; };
+		A54853A920F5B03044F277D2 /* TitleBackdrop.m in Sources */ = {isa = PBXBuildFile; fileRef = A53E2DEC374785FC2D724A1F /* TitleBackdrop.m */; };
+		D3248DF6E9DEDDFD951780DF /* libc++.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 9A311D9139BAF8A6FF54228D /* libc++.tbd */; };
+		E696904B70EF4162C991A0A1 /* TetrisUIView.h in Headers */ = {isa = PBXBuildFile; fileRef = 121F3E28F2FC00A4E2811255 /* TetrisUIView.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		E74853A920F5B03044F277D2 /* TetrisUIView.m in Sources */ = {isa = PBXBuildFile; fileRef = D73E2DEC374785FC2D724A1F /* TetrisUIView.m */; };
+		F74853A920F5B03044F277D2 /* GameBoardView.m in Sources */ = {isa = PBXBuildFile; fileRef = F73E2DEC374785FC2D724A1F /* GameBoardView.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -33,12 +35,14 @@
 		141F4B7530C97D6F0098564D /* TetrisKit.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = TetrisKit.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		14C3198130C963940009C07F /* tetris.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = tetris.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9A311D9139BAF8A6FF54228D /* libc++.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = "libc++.tbd"; path = "usr/lib/libc++.tbd"; sourceTree = SDKROOT; };
-		D73E2DEC374785FC2D724A1F /* TetrisUIView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = TetrisUIView.m; path = ../tetris_ios/target/generated/TetrisUIView.m; sourceTree = SOURCE_ROOT; };
-		F73E2DEC374785FC2D724A1F /* GameBoardView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = GameBoardView.m; path = ../tetris_ios/target/generated/GameBoardView.m; sourceTree = SOURCE_ROOT; };
 		A03E2DEC374785FC2D724A1F /* GameButton.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = GameButton.m; path = ../tetris_ios/target/generated/GameButton.m; sourceTree = SOURCE_ROOT; };
 		A13E2DEC374785FC2D724A1F /* PiecePreview.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = PiecePreview.m; path = ../tetris_ios/target/generated/PiecePreview.m; sourceTree = SOURCE_ROOT; };
 		A23E2DEC374785FC2D724A1F /* GameHUD.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = GameHUD.m; path = ../tetris_ios/target/generated/GameHUD.m; sourceTree = SOURCE_ROOT; };
 		A33E2DEC374785FC2D724A1F /* GameMenu.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = GameMenu.m; path = ../tetris_ios/target/generated/GameMenu.m; sourceTree = SOURCE_ROOT; };
+		A43E2DEC374785FC2D724A1F /* GameLogo.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = GameLogo.m; path = ../tetris_ios/target/generated/GameLogo.m; sourceTree = SOURCE_ROOT; };
+		A53E2DEC374785FC2D724A1F /* TitleBackdrop.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = TitleBackdrop.m; path = ../tetris_ios/target/generated/TitleBackdrop.m; sourceTree = SOURCE_ROOT; };
+		D73E2DEC374785FC2D724A1F /* TetrisUIView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = TetrisUIView.m; path = ../tetris_ios/target/generated/TetrisUIView.m; sourceTree = SOURCE_ROOT; };
+		F73E2DEC374785FC2D724A1F /* GameBoardView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = GameBoardView.m; path = ../tetris_ios/target/generated/GameBoardView.m; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -98,6 +102,8 @@
 				A13E2DEC374785FC2D724A1F /* PiecePreview.m */,
 				A23E2DEC374785FC2D724A1F /* GameHUD.m */,
 				A33E2DEC374785FC2D724A1F /* GameMenu.m */,
+				A43E2DEC374785FC2D724A1F /* GameLogo.m */,
+				A53E2DEC374785FC2D724A1F /* TitleBackdrop.m */,
 				297964772442631216FCA0D9 /* tetris */,
 				3EA279C3BAA54D8A7B42FFDB /* TetrisKit */,
 				A779D12E74065C28EEDF7B2C /* Frameworks */,
@@ -249,12 +255,16 @@
 				"$(TETRIS_OBJC_INTEROP_OUTPUT_DIR)/PiecePreview.h",
 				"$(TETRIS_OBJC_INTEROP_OUTPUT_DIR)/GameHUD.h",
 				"$(TETRIS_OBJC_INTEROP_OUTPUT_DIR)/GameMenu.h",
+				"$(TETRIS_OBJC_INTEROP_OUTPUT_DIR)/GameLogo.h",
+				"$(TETRIS_OBJC_INTEROP_OUTPUT_DIR)/TitleBackdrop.h",
 				"$(TETRIS_OBJC_INTEROP_OUTPUT_DIR)/TetrisUIView.m",
 				"$(TETRIS_OBJC_INTEROP_OUTPUT_DIR)/GameBoardView.m",
 				"$(TETRIS_OBJC_INTEROP_OUTPUT_DIR)/GameButton.m",
 				"$(TETRIS_OBJC_INTEROP_OUTPUT_DIR)/PiecePreview.m",
 				"$(TETRIS_OBJC_INTEROP_OUTPUT_DIR)/GameHUD.m",
 				"$(TETRIS_OBJC_INTEROP_OUTPUT_DIR)/GameMenu.m",
+				"$(TETRIS_OBJC_INTEROP_OUTPUT_DIR)/GameLogo.m",
+				"$(TETRIS_OBJC_INTEROP_OUTPUT_DIR)/TitleBackdrop.m",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -273,6 +283,8 @@
 				A14853A920F5B03044F277D2 /* PiecePreview.m in Sources */,
 				A24853A920F5B03044F277D2 /* GameHUD.m in Sources */,
 				A34853A920F5B03044F277D2 /* GameMenu.m in Sources */,
+				A44853A920F5B03044F277D2 /* GameLogo.m in Sources */,
+				A54853A920F5B03044F277D2 /* TitleBackdrop.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

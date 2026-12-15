@@ -6,6 +6,8 @@ package tetris_ios
 enum MenuState {
     | Title
     | Help
+    | Settings
+    | PauseSettings
     | Playing
     | PauseMenu
     | Result
@@ -30,8 +32,8 @@ enum MenuState {
 
     func cancel() {
         match (this) {
-            case ConfirmExit | ConfirmRestart => PauseMenu
-            case Help => Title
+            case ConfirmExit | ConfirmRestart | PauseSettings => PauseMenu
+            case Help | Settings => Title
             case _ => this
         }
     }

@@ -19,11 +19,7 @@ public class TetrisUIView <: UIView {
      */
     @ForeignName["initWithFrame:"]
     public init(frame: CGRect) {
-        super(frame)
-        backgroundColor = Theme.plum
-        addSubview(hud)
-        addSubview(menu)
-        hud.hidden = true
+        this(frame, NSUserDefaults.standardUserDefaults)
     }
 
     /**
@@ -35,7 +31,8 @@ public class TetrisUIView <: UIView {
             gesture = None
             hud.board.pause()
             hud.board.changed = None
-            for (control in [hud.pause, menu.play, menu.help, menu.back, menu.resume, menu.again, menu.home]) {
+            for (control in [hud.pause, menu.play, menu.help, menu.back, menu.resume, menu.again, menu.home,
+                menu.settings, menu.pauseSettings, menu.drag, menu.hardDropSwipe]) {
                 control.unbind()
             }
             return
@@ -44,6 +41,18 @@ public class TetrisUIView <: UIView {
         hud.pause.bind { => hud.board.pause() }
         menu.play.bind { => navigate(screen.restart()) }
         menu.help.bind { => navigate(Help) }
+        menu.settings.bind { => navigate(Settings) }
+        menu.pauseSettings.bind { => navigate(PauseSettings) }
+        menu.drag.bind { =>
+            settings.toggleDrag()
+            defaults.setBoolForKey(settings.fullCell, dragKey)
+            menu.updateSettings(settings)
+        }
+        menu.hardDropSwipe.bind { =>
+            settings.cycleFlick()
+            defaults.setIntegerForKey(encodeFlickMode(settings.flickMode), flickKey)
+            menu.updateSettings(settings)
+        }
         menu.back.bind { => navigate(screen.cancel()) }
         menu.resume.bind { => hud.board.resume() }
         menu.again.bind { => navigate(screen.restart()) }
@@ -86,7 +95,8 @@ public class TetrisUIView <: UIView {
             let touch = firstTouch(touches) ?? return
             let point = touch.locationInView(this)
             gesture = BoardGesture(x: point.x, y: point.y, startTime: touch.timestamp,
-                cellSize: BoardLayout.fitting(hud.board.bounds).cellSize, midX: bounds.size.width / 2.0)
+                cellSize: BoardLayout.fitting(hud.board.bounds).cellSize, midX: bounds.size.width / 2.0,
+                fullCell: settings.fullCell, flickMillis: settings.flickMode.millis)
         }
     }
 
@@ -98,7 +108,7 @@ public class TetrisUIView <: UIView {
     }
 
     /**
-     * Release completes a tap or flick.
+     * Release completes a tap or downward swipe.
      */
     public override func touchesEndedWithEvent(touches: NSSet, event: ?UIEvent): Unit {
         updateGesture(touches, End)
@@ -111,10 +121,31 @@ public class TetrisUIView <: UIView {
         gesture = None
     }
 
-    private let hud = GameHUD()
-    private let menu = GameMenu()
-    private var screen = MenuState.Title
-    private var gesture: ?BoardGesture = None
+    private static let dragKey = NSString("fullCellDrag")
+    private static let flickKey = NSString("flickMode")
+
+    private init(frame: CGRect, defaults: NSUserDefaults) {
+        this(frame, defaults, GameSettings(
+            fullCellDrag: defaults.boolForKey(dragKey),
+            mode: decodeFlickMode(defaults.integerForKey(flickKey))
+        ), hud: GameHUD(), menu: GameMenu(), screen: MenuState.Title, gesture: None)
+    }
+
+    private TetrisUIView(
+        frame: CGRect,
+        private let defaults: NSUserDefaults,
+        private let settings: GameSettings,
+        private let hud!: GameHUD,
+        private let menu!: GameMenu,
+        private var screen!: MenuState,
+        private var gesture!: ?BoardGesture
+    ) {
+        super(frame)
+        backgroundColor = Theme.plum
+        addSubview(hud)
+        addSubview(menu)
+        hud.hidden = true
+    }
 
     private func firstTouch(touches: NSSet) {
         touches.anyObject().flatMap { obj => obj as UITouch }
@@ -152,7 +183,7 @@ public class TetrisUIView <: UIView {
         screen = destination
         setNeedsLayout()
         hud.hidden = match (destination) {
-            case Title | Help => true
+            case Title | Help | Settings => true
             case _ => false
         }
         match (destination) {
@@ -160,7 +191,8 @@ public class TetrisUIView <: UIView {
                 menu.hidden = true
                 return
             case Title => menu.showTitle()
-            case Help => menu.showHelp()
+            case Help => menu.showHelp(settings)
+            case Settings | PauseSettings => menu.showSettings(settings)
             case PauseMenu => menu.showPause()
             case Result => menu.showResult(score)
             case ConfirmRestart => menu.showConfirmation(restart: true)

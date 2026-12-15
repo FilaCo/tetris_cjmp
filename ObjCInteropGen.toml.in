@@ -20,7 +20,7 @@ output-path = "@OUTPUT_PATH@"
 
 [packages.filters]
 include = [
-    "NS(Object|String|TimeInterval|Set|Timer|Notification(Center|Name)?|OperationQueue|TextAlignment)",
+    "NS(Object|String|TimeInterval|Set|Timer|UserDefaults|Notification(Center|Name)?|OperationQueue|TextAlignment)",
     "UI(View|Responder|Color|Image(View)?|RectFill(UsingBlendMode)?|Touch|Event|Window(Scene)?|Scene(ActivationState)?)",
     "UI(Label|Button|Control(Events|State)?|Action(Handler)?|MenuElement|EdgeInsets|Accessibility)",
     "UIFont(Weight|Descriptor(SystemDesign)?)?",
