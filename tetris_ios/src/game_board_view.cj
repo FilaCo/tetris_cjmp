@@ -46,11 +46,13 @@ class GameBoardView <: UIView {
         let center = NSNotificationCenter.defaultCenter
         if (let Some(token) <- deactivation) { center.removeObserver(token) }
         deactivation = None
+        observerKeepAlive = None
 
         let scene = window.flatMap { w => w.windowScene } ?? return;
+        let block = ObjCBlock({ _: NSNotification => pause() })
+        observerKeepAlive = block
         deactivation = center.addObserverForNameObjectQueueUsingBlock(
-            NSString("UISceneWillDeactivateNotification"), scene, None,
-            ObjCBlock({ _: NSNotification => pause() }))
+            NSString("UISceneWillDeactivateNotification"), scene, None, block)
     }
 
     /**
@@ -111,6 +113,12 @@ class GameBoardView <: UIView {
         refreshSession()
     }
 
+    /**
+     * Keep Cangjie wrappers alive while UIKit holds their copies (docs/sdk-issues.md).
+     */
+    private var observerKeepAlive: ?ObjCBlock<(NSNotification) -> Unit> = None
+    private var timerKeepAlive: ?ObjCBlock<(NSTimer) -> Unit> = None
+
     private GameBoardView(
         frame: CGRect,
         private let session: GameSession,
@@ -137,16 +145,18 @@ class GameBoardView <: UIView {
     private func scheduleStep(): Unit {
         timer?.invalidate()
         timer = None
+        timerKeepAlive = None
         if (let Some(remaining) <- session.nextStep) {
             let seconds = Float64(remaining.toNanoseconds()) / 1.0e9
-            timer = NSTimer.scheduledTimerWithTimeIntervalRepeatsBlock(seconds, false,
-                ObjCBlock({ _: NSTimer =>
-                    if (session.tick(MonoTime.now())) {
-                        refreshSession()
-                    } else {
-                        scheduleStep()
-                    }
-                }))
+            let block = ObjCBlock({ _: NSTimer =>
+                if (session.tick(MonoTime.now())) {
+                    refreshSession()
+                } else {
+                    scheduleStep()
+                }
+            })
+            timerKeepAlive = block
+            timer = NSTimer.scheduledTimerWithTimeIntervalRepeatsBlock(seconds, false, block)
         }
     }
 

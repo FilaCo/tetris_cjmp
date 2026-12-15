@@ -44,7 +44,9 @@ class GameButton <: UIButton {
 
     func bind(run: () -> Unit) {
         unbind()
-        let action = UIAction.actionWithHandler(ObjCBlock({ _: ?UIAction => run() }))
+        let block = ObjCBlock({ _: ?UIAction => run() })
+        actionKeepAlive = block
+        let action = UIAction.actionWithHandler(block)
         addActionForControlEvents(action, UIControlEventTouchUpInside)
         handler = action
     }
@@ -53,10 +55,16 @@ class GameButton <: UIButton {
         if (let Some(action) <- handler) {
             removeActionForControlEvents(action, UIControlEventTouchUpInside)
             handler = None
+            actionKeepAlive = None
         }
     }
 
     private var handler: ?UIAction = None
+
+    /**
+     * Keep the Cangjie wrapper alive until unbind (docs/sdk-issues.md).
+     */
+    private var actionKeepAlive: ?ObjCBlock<(?UIAction) -> Unit> = None
 }
 
 /**
@@ -71,6 +79,8 @@ func gameFont(size: Float64) {
  */
 func label(title: String, size: Float64, color!: UIColor = Theme.cream) {
     let view = UILabel()
+    // Layout sets layer.frame directly, so redraw text when the label changes size.
+    view.layer.needsDisplayOnBoundsChange = true
     view.text = NSString(title)
     view.font = gameFont(size)
     view.textColor = color

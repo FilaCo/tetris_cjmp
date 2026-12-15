@@ -1,5 +1,15 @@
 # Cangjie SDK issues
 
+## ObjCBlock callbacks after garbage collection
+
+With `cjc 1.3.0-alpha.20261206001009`, an Objective-C copy of a block can outlive its Cangjie wrapper. Invoking the copy after GC can crash in `objc.internal.Registry.get`. On iOS this happened when the scene deactivated.
+
+**Workaround.** Keep the original `ObjCBlock` in the view until the observer is removed, the timer is invalidated or the button action is detached. The animation closure runs synchronously when UIKit sets up the animation.
+
+**Removal.** Run `git grep -n KeepAlive -- tetris_ios/src`. Delete the three fields, their comments and all six assignments. Keep the local `block` variables and the normal UIKit cleanup.
+
+**Regression check.** With the candidate SDK and the workaround removed, force GC after registering each callback and allow time for finalizers. Tap Play, wait for the piece to fall, then background the app and return. Check that the pause menu appears and Resume works. Repeat after detaching and reattaching the view.
+
 ## Frozen delegating constructors
 
 With `cjc 1.3.0-alpha.20261206001009`, a library containing an exported `@Frozen` constructor can compile successfully while a package that imports it at `-O2` fails with `not all the member variables are initialized in this constructor`.
