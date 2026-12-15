@@ -6,6 +6,7 @@ import tetris.{GameAction, WIDTH, HEIGHT}
 private const MAX_TAP_OFFSET = 8.0
 private const MAX_TAP_SECONDS = 0.30
 private const MAX_FLICK_SECONDS = 0.20
+private const MAX_FLICK_THRESHOLD = 22.0
 private const MIN_FLICK_SPEED = 450.0
 
 enum GestureState {
@@ -13,10 +14,10 @@ enum GestureState {
     | End
 }
 
-private enum DragAxis {
-    | Undecided
-    | Horizontal
-    | Vertical
+enum GestureEffect {
+    | NoAction
+    | MoveOrTurn
+    | Drop
 }
 
 /**
@@ -28,8 +29,10 @@ class BoardGesture {
             axis: Undecided, previousOffset: 0.0, remainder: 0.0)
     }
 
-    func update(state: GestureState, x!: Float64, y!: Float64, time!: Float64, apply!: (GameAction) -> Unit) {
-        if (cellSize <= 0.0) { return }
+    func update(
+        state: GestureState, x!: Float64, y!: Float64, time!: Float64, apply!: (GameAction) -> Unit
+    ): GestureEffect {
+        if (cellSize <= 0.0) { return NoAction }
 
         let dx = x - this.x
         let dy = y - this.y
@@ -38,18 +41,21 @@ class BoardGesture {
             if (max(abs(dx), abs(dy)) <= MAX_TAP_OFFSET) {
                 if (let End <- state && elapsed <= MAX_TAP_SECONDS) {
                     apply(if (this.x < midX) { RotateCcw } else { RotateCw })
+                    return MoveOrTurn
                 }
-                return
+                return NoAction
             }
             axis = if (abs(dx) > abs(dy)) { Horizontal } else { Vertical }
         }
 
         if (let Horizontal <- axis) {
             let columns = consumeSteps(dx)
+            if (columns == 0) { return NoAction }
             let direction = if (columns < 0) { MoveLeft } else { MoveRight }
             for (_ in 0..min(abs(columns), WIDTH)) {
                 apply(direction)
             }
+            MoveOrTurn
         } else {
             applyVerticalDrag(state, dy: dy, elapsed: elapsed, apply: apply)
         }
@@ -68,21 +74,23 @@ class BoardGesture {
 
     private func applyVerticalDrag(
         state: GestureState, dy!: Float64, elapsed!: Float64, apply!: (GameAction) -> Unit
-    ) {
+    ): GestureEffect {
         // Delay soft drops until a flick can be ruled out.
         if (elapsed <= MAX_FLICK_SECONDS) {
-            if (let Move <- state) { return }
-            if (dy >= cellSize && dy >= MIN_FLICK_SPEED * elapsed) {
+            if (let Move <- state) { return NoAction }
+            if (dy >= min(cellSize, MAX_FLICK_THRESHOLD) && dy >= MIN_FLICK_SPEED * elapsed) {
                 apply(HardDrop)
-                return
+                return Drop
             }
         }
 
         let downwardOffset = max(dy, 0.0)
         let rows = max(consumeSteps(downwardOffset), 0)
+        if (rows == 0) { return NoAction }
         for (_ in 0..min(rows, HEIGHT)) {
             apply(SoftDrop)
         }
+        Drop
     }
 
     private func consumeSteps(offset: Float64) {
@@ -96,4 +104,10 @@ class BoardGesture {
         remainder -= Float64(whole) * cellSize
         whole
     }
+}
+
+private enum DragAxis {
+    | Undecided
+    | Horizontal
+    | Vertical
 }

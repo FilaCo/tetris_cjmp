@@ -75,6 +75,7 @@ class Board {
         for (i in 0..dest) {
             rows[i] = 0
         }
+        dest
     }
 
     func snapshot(into: Array<UInt32>, active!: ActivePiece = ActivePiece(PieceKind.EMPTY)) {
@@ -92,7 +93,7 @@ class Board {
             if (y < 0 || y >= output.size || piece.col >= Int8(WIDTH) || Int64(piece.col) <= -MASK_SIDE) {
                 continue
             }
-            let bits = packedRow(piece.boardMask(), dy, UInt32(piece.kind.packed >> ROTATION_BITS))
+            let bits = packedRow(piece.boardMask(), dy, UInt32(piece.kind.cellCode))
             output[y] |= aligned(bits, Int64(piece.col)) & FULL_ROW
         }
     }

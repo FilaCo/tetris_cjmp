@@ -25,6 +25,52 @@ private class BoardGestureTest {
         @Expect(left, counterclockwise)
     }
 
+    @TestCase
+    private func tapNearDividerUsesStartingSide() {
+        // arrange
+        let gesture = BoardGesture(x: 99.0, y: 40.0, startTime: 0.0, cellSize: 20.0, midX: 100.0)
+        let actions = ArrayList<GameAction>()
+
+        // act
+        gesture.update(End, x: 102.0, y: 40.0, time: 0.1) { action => actions.add(action) }
+
+        // assert
+        @Assert(1, actions.size)
+        @Expect(if (let RotateCcw <- actions[0]) { true } else { false })
+    }
+
+    @TestCase
+    private func dragBeyondScreenEdgeKeepsMovingWithoutRotating() {
+        // arrange
+        let gesture = BoardGesture(x: 24.0, y: 40.0, startTime: 0.0, cellSize: 20.0, midX: 100.0)
+        let actions = ArrayList<GameAction>()
+
+        // act
+        gesture.update(Move, x: 3.0, y: 40.0, time: 0.1) { action => actions.add(action) }
+        gesture.update(End, x: -18.0, y: 40.0, time: 0.2) { action => actions.add(action) }
+
+        // assert
+        @Assert(2, actions.size)
+        for (action in actions) {
+            @Expect(if (let MoveLeft <- action) { true } else { false })
+        }
+    }
+
+    @TestCase
+    private func shortFlickDropsOnceEvenOnLargeBoards() {
+        // arrange
+        let gesture = BoardGesture(x: 90.0, y: 60.0, startTime: 0.0, cellSize: 44.0, midX: 100.0)
+        let actions = ArrayList<GameAction>()
+
+        // act
+        gesture.update(Move, x: 90.0, y: 77.0, time: 0.02) { action => actions.add(action) }
+        gesture.update(End, x: 90.0, y: 84.0, time: 0.04) { action => actions.add(action) }
+
+        // assert
+        @Assert(1, actions.size)
+        @Expect(if (let HardDrop <- actions[0]) { true } else { false })
+    }
+
     @TestCase[fast in [true, false]]
     private func downwardDragChoosesOneKindOfDrop(fast: Bool) {
         // arrange
@@ -33,10 +79,12 @@ private class BoardGestureTest {
         let endTime = if (fast) { 0.12 } else { 0.4 }
 
         // act
-        gesture.update(Move, x: 100.0, y: 130.0, time: 0.08) { action => actions.add(action) }
-        gesture.update(End, x: 100.0, y: 160.0, time: endTime) { action => actions.add(action) }
+        let pending = gesture.update(Move, x: 100.0, y: 130.0, time: 0.08) { action => actions.add(action) }
+        let result = gesture.update(End, x: 100.0, y: 160.0, time: endTime) { action => actions.add(action) }
 
         // assert
+        @Expect(if (let NoAction <- pending) { true } else { false })
+        @Expect(if (let Drop <- result) { true } else { false })
         @Assert(if (fast) { 1 } else { 3 }, actions.size)
         for (action in actions) {
             let correct = match (action) {
@@ -77,5 +125,23 @@ private class BoardGestureTest {
 
         // assert
         @Expect(0, actions.size)
+    }
+
+    @TestCase
+    private func onlyWholeHorizontalStepsRequestRedraw() {
+        // arrange
+        let gesture = BoardGesture(x: 0.0, y: 0.0, startTime: 0.0, cellSize: 20.0, midX: 100.0)
+        let actions = ArrayList<GameAction>()
+
+        // act
+        let partial = gesture.update(Move, x: 12.0, y: 0.0, time: 0.1) { action => actions.add(action) }
+        let whole = gesture.update(Move, x: 20.0, y: 0.0, time: 0.2) { action => actions.add(action) }
+        let release = gesture.update(End, x: 21.0, y: 0.0, time: 0.3) { action => actions.add(action) }
+
+        // assert
+        @Expect(1, actions.size)
+        @Expect(if (let NoAction <- partial) { true } else { false })
+        @Expect(if (let MoveOrTurn <- whole) { true } else { false })
+        @Expect(if (let NoAction <- release) { true } else { false })
     }
 }

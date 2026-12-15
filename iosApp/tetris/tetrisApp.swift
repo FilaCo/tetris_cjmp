@@ -12,7 +12,7 @@ import TetrisKit
 struct tetrisApp: App {
     var body: some Scene {
         WindowGroup {
-            TetrisScreen()
+            TetrisScreen().ignoresSafeArea()
         }
     }
 }

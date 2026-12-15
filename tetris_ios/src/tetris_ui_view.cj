@@ -1,172 +1,120 @@
 package tetris_ios
 
 import objc.lang.*
-import std.time.MonoTime
-import tetris.{GameSession, GameAction, HEIGHT}
-import tetris_ios.foundation.{NSTimer, NSNotificationCenter, NSNotification, NSString,
-    UISceneActivationStateForegroundActive}
-import tetris_ios.foundation.{UIView, CGRect, NSSet, UIEvent, UITouch}
+import tetris.{GameSession, GameState}
+import tetris_ios.foundation.*
 
 /**
- * Displays a game session and handles single-finger game gestures.
+ * Self-contained iOS game screen, including navigation and the playfield.
  */
 @ObjC
 public class TetrisUIView <: UIView {
     /**
-     * Creates a game view with a zero frame.
+     * Creates the screen in the main menu.
      */
-    public init() {
-        this(CGRect())
-    }
+    public init() { this(CGRect()) }
 
     /**
-     * Creates a game view in the supplied frame.
+     * Creates the screen with a supplied frame.
      */
     @ForeignName["initWithFrame:"]
     public init(frame: CGRect) {
-        this(
-            frame,
-            GameSession(),
-            boardBuf: Array(HEIGHT, repeat: 0),
-            nextBuf: Array(HEIGHT, repeat: 0),
-            highlighted: 0,
-            gesture: None,
-            timer: None,
-            pausedByScene: true,
-            activation: None,
-            deactivation: None,
-            lastWidth: 0.0,
-            lastHeight: 0.0
-        )
+        super(frame)
+        backgroundColor = Theme.plum
+        addSubview(hud)
+        addSubview(menu)
+        hud.hidden = true
     }
 
     /**
-     * Follow the scene hosting this view, including moves between windows.
+     * Keep callbacks scoped to this window's lifetime.
      */
     public override func didMoveToWindow(): Unit {
         super.didMoveToWindow()
-        pauseForScene()
-        let center = NSNotificationCenter.defaultCenter
-        if (let Some(token) <- activation) { center.removeObserver(token) }
-        if (let Some(token) <- deactivation) { center.removeObserver(token) }
-        activation = None
-        deactivation = None
-
-        let scene = window.flatMap { w => w.windowScene } ?? return;
-
-        activation = center.addObserverForNameObjectQueueUsingBlock(
-            NSString("UISceneDidActivateNotification"), scene, None,
-            ObjCBlock({ _: NSNotification => resumeForScene() }))
-        deactivation = center.addObserverForNameObjectQueueUsingBlock(
-            NSString("UISceneWillDeactivateNotification"), scene, None,
-            ObjCBlock({ _: NSNotification => pauseForScene() }))
-        if (scene.activationState == UISceneActivationStateForegroundActive) { resumeForScene() }
+        if (window.isNone()) {
+            gesture = None
+            hud.board.pause()
+            hud.board.changed = None
+            for (control in [hud.pause, menu.play, menu.help, menu.back, menu.resume, menu.again, menu.home]) {
+                control.unbind()
+            }
+            return
+        }
+        hud.board.changed = { game: GameSession => update(game) }
+        hud.pause.bind { => hud.board.pause() }
+        menu.play.bind { => navigate(screen.restart()) }
+        menu.help.bind { => navigate(Help) }
+        menu.back.bind { => navigate(screen.cancel()) }
+        menu.resume.bind { => hud.board.resume() }
+        menu.again.bind { => navigate(screen.restart()) }
+        menu.home.bind { => navigate(screen.home()) }
     }
 
     /**
-     * Starts tracking a single-finger gesture.
+     * Fit both layers inside the host's available safe area.
+     */
+    public override func layoutSubviews(): Unit {
+        super.layoutSubviews()
+        if (!hud.hidden) {
+            let previous = hud.bounds.size
+            hud.layer.frame = safeArea(this)
+            if (previous.width != hud.bounds.size.width || previous.height != hud.bounds.size.height) {
+                gesture = None
+            }
+        }
+        if (!menu.hidden) {
+            menu.layer.frame = bounds
+        }
+    }
+
+    /**
+     * Route the entire play screen through one single-touch responder, except Pause.
+     */
+    public override func hitTestWithEvent(point: CGPoint, event: ?UIEvent): ?UIView {
+        let target = super.hitTestWithEvent(point, event) ?? return None
+        if (let Playing <- screen && !target.isDescendantOfView(hud.pause)) {
+            return this
+        }
+        target
+    }
+
+    /**
+     * The starting half of the screen determines tap rotation.
      */
     public override func touchesBeganWithEvent(touches: NSSet, event: ?UIEvent): Unit {
-        gesture = None
-        let touch = firstTouch(touches) ?? return
-        let point = touch.locationInView(this)
-        gesture = BoardGesture(x: point.x, y: point.y, startTime: touch.timestamp,
-            cellSize: BoardLayout.fitting(bounds).cellSize, midX: bounds.origin.x + bounds.size.width / 2.0)
+        if (let Playing <- screen) {
+            let touch = firstTouch(touches) ?? return
+            let point = touch.locationInView(this)
+            gesture = BoardGesture(x: point.x, y: point.y, startTime: touch.timestamp,
+                cellSize: BoardLayout.fitting(hud.board.bounds).cellSize, midX: bounds.size.width / 2.0)
+        }
     }
 
     /**
-     * Applies movement while the finger travels across the view.
+     * Keep the same coordinate system across the entire screen.
      */
     public override func touchesMovedWithEvent(touches: NSSet, event: ?UIEvent): Unit {
         updateGesture(touches, Move)
     }
 
     /**
-     * Applies the final gesture action and clears the touch state.
+     * Release completes a tap or flick.
      */
     public override func touchesEndedWithEvent(touches: NSSet, event: ?UIEvent): Unit {
         updateGesture(touches, End)
-        gesture = None
     }
 
     /**
-     * Discards the cancelled gesture.
+     * Cancel without performing a drop.
      */
     public override func touchesCancelledWithEvent(touches: NSSet, event: ?UIEvent): Unit {
         gesture = None
     }
 
-    /**
-     * Requests a redraw when the board changes size.
-     */
-    public override func layoutSubviews(): Unit {
-        super.layoutSubviews()
-        let area = bounds
-        if (area.size.width != lastWidth || area.size.height != lastHeight) {
-            gesture = None
-            lastWidth = area.size.width
-            lastHeight = area.size.height
-            setNeedsDisplay()
-        }
-    }
-
-    /**
-     * Draws the board cells intersecting the invalidated rectangle.
-     */
-    public override func drawRect(rect: CGRect): Unit {
-        drawBoard(BoardLayout.fitting(bounds), rect, boardBuf, highlighted)
-    }
-
-    private TetrisUIView(
-        frame: CGRect,
-        private let session: GameSession,
-        private let boardBuf!: Array<UInt32>,
-        private let nextBuf!: Array<UInt32>,
-        private var highlighted!: UInt32,
-
-        private var gesture!: ?BoardGesture,
-        private var timer!: ?NSTimer,
-        private var pausedByScene!: Bool,
-        private var activation!: ?ObjCId,
-        private var deactivation!: ?ObjCId,
-        private var lastWidth!: Float64,
-        private var lastHeight!: Float64
-    ) {
-        super(frame)
-
-        session.newGame()
-        session.apply(Pause)
-        session.snapshot(boardBuf)
-    }
-
-    private func resumeForScene() {
-        if (!pausedByScene) { return }
-        pausedByScene = false
-        session.apply(Resume)
-        scheduleStep()
-    }
-
-    private func pauseForScene() {
-        gesture = None
-        if (session.nextStep.isNone()) { return }
-        session.apply(Pause, at: MonoTime.now())
-        pausedByScene = true
-        scheduleStep()
-        refreshBoard()
-    }
-
-    private func scheduleStep(): Unit {
-        timer?.invalidate()
-        timer = None
-        if (let Some(remaining) <- session.nextStep) {
-            let seconds = Float64(remaining.toNanoseconds()) / 1.0e9
-            timer = NSTimer.scheduledTimerWithTimeIntervalRepeatsBlock(seconds, false,
-                ObjCBlock({ _: NSTimer =>
-                    if (session.tick(MonoTime.now())) { refreshBoard() }
-                    scheduleStep()
-                }))
-        }
-    }
+    private let hud = GameHUD()
+    private let menu = GameMenu()
+    private var screen = MenuState.Title
+    private var gesture: ?BoardGesture = None
 
     private func firstTouch(touches: NSSet) {
         touches.anyObject().flatMap { obj => obj as UITouch }
@@ -176,25 +124,49 @@ public class TetrisUIView <: UIView {
         let active = gesture ?? return
         let touch = firstTouch(touches) ?? return
         let point = touch.locationInView(this)
-        session.tick(MonoTime.now())
-        active.update(state, x: point.x, y: point.y, time: touch.timestamp) { action =>
-            session.apply(action)
-        }
-        scheduleStep()
-        refreshBoard()
+        hud.board.updateGesture(active, state, x: point.x, y: point.y, time: touch.timestamp)
+        if (let End <- state) { gesture = None }
     }
 
-    private func refreshBoard() {
-        let layout = BoardLayout.fitting(bounds)
-        session.snapshot(nextBuf)
-        let nextHighlight = session.clearingRows
-
-        invalidateChanges(before: boardBuf, after: nextBuf,
-            previousHighlight: highlighted, nextHighlight: nextHighlight) { col, row, width =>
-            setNeedsDisplayInRect(layout.rect(col: col, row: row, width: width, height: 1))
+    private func navigate(destination: MenuState) {
+        match (destination) {
+            case Playing => hud.board.start()
+            case _ => show(destination)
         }
+    }
 
-        nextBuf.copyTo(boardBuf, 0, 0, HEIGHT)
-        highlighted = nextHighlight
+    private func update(game: GameSession) {
+        hud.update(game)
+        match (game.state) {
+            case Running(_) =>
+                if (let Playing <- screen) { return }
+                show(Playing)
+            case Paused(_) => show(PauseMenu)
+            case GameOver => show(Result, score: game.score)
+            case Idle => show(Title)
+        }
+    }
+
+    private func show(destination: MenuState, score!: Int64 = 0) {
+        gesture = None
+        screen = destination
+        setNeedsLayout()
+        hud.hidden = match (destination) {
+            case Title | Help => true
+            case _ => false
+        }
+        match (destination) {
+            case Playing =>
+                menu.hidden = true
+                return
+            case Title => menu.showTitle()
+            case Help => menu.showHelp()
+            case PauseMenu => menu.showPause()
+            case Result => menu.showResult(score)
+            case ConfirmRestart => menu.showConfirmation(restart: true)
+            case ConfirmExit => menu.showConfirmation(restart: false)
+        }
+        menu.alpha = 0.0
+        UIView.animateWithDurationAnimations(0.16, ObjCBlock({ => menu.alpha = 1.0 }))
     }
 }

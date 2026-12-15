@@ -76,6 +76,11 @@ private class BoardTest {
         @Expect(".IOTSZJL.I", String.join(labels))
     }
 
+    @TestCase
+    private func rejectsInvalidCellCode() {
+        @ExpectThrows[IndexOutOfBoundsException](decodeCell(8u8))
+    }
+
     @TestCase[filled in [false, true], key in 0..PIECE_KEY_COUNT, col in testColumns, row in testRows]
     private func collisionLayoutsAgree(filled: Bool, key: Int64, col: Int64, row: Int64) {
         // arrange

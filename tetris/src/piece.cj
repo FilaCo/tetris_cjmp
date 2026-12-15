@@ -59,6 +59,8 @@ struct PieceKind {
     const init(tetromino!: Byte = 0, rotation!: Byte = 0) {
         this((tetromino << ROTATION_BITS) | rotation)
     }
+
+    prop cellCode: Byte { get() { packed >> ROTATION_BITS } }
 }
 
 /**

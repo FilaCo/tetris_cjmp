@@ -40,6 +40,10 @@ generate_bindings() {
 }
 
 fix_bindings() {
+    # ObjCInteropGen omits UIView's inherited initializer on UILabel.
+    sed -i '' '/class UILabel <: /a\
+    public init()
+' src/foundation/UILabel.cj
     find "$PROJECT_ROOT/src/foundation" -type f -name '*.cj' -exec \
         sed -E -i '' 's/^([[:blank:]]*)foreign[[:blank:]]+func([[:blank:]]+)/\1@ObjCMirror public func\2/' {} +
 }

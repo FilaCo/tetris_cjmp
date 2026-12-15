@@ -57,7 +57,7 @@ private class TetrisTest {
     private func startDrawsTheActiveAndNextPieces() {
         // arrange
         let source = mock<PieceSource>()
-        @On(source.next()).returns(PieceKind(HORIZONTAL_I_KEY)).times(2)
+        @On(source.next()).returns(PieceKind(HORIZONTAL_I_KEY)).times(4)
         let game = Tetris(source)
         let actual = Array<UInt32>(HEIGHT, repeat: 0)
         let expected = Array<UInt32>(HEIGHT, repeat: 0)

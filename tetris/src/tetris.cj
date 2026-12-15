@@ -22,7 +22,7 @@ private const TURN_DIRECTIONS = 2
 
 class Tetris<T> where T <: PieceSource {
     init(source: T) {
-        this(source, Board(), ActivePiece(PieceKind.EMPTY), PieceKind.EMPTY)
+        this(source, Board(), ActivePiece(PieceKind.EMPTY), Array(PREVIEW_COUNT, repeat: PieceKind.EMPTY))
     }
 
     prop hasFullRows: Bool { get() { full != 0 } }
@@ -32,14 +32,24 @@ class Tetris<T> where T <: PieceSource {
         board.clear()
         full = 0
 
-        nextPieceKind = source.next()
+        for (index in 0..PREVIEW_COUNT) {
+            queue[index] = source.next()
+        }
         spawnNext()
     }
 
     func spawnNext() {
-        let candidate = ActivePiece(nextPieceKind, row: Int8(HIDDEN_ROWS), col: Int8(SPAWN_COL))
-        nextPieceKind = source.next()
+        let candidate = ActivePiece(queue[0], row: Int8(HIDDEN_ROWS), col: Int8(SPAWN_COL))
+        for (index in 1..PREVIEW_COUNT) {
+            queue[index - 1] = queue[index]
+        }
+        queue[PREVIEW_COUNT - 1] = source.next()
         place(candidate)
+    }
+
+    func preview(index: Int64) {
+        let kind = queue[index]
+        (decodeCell(kind.cellCode), ActivePiece(kind).boardMask())
     }
 
     func tryMoveLeft() { move(dx: -1, dy: 0) }
@@ -56,13 +66,14 @@ class Tetris<T> where T <: PieceSource {
     }
 
     func compact() {
-        board.compact(full)
+        let cleared = board.compact(full)
         full = 0
+        cleared
     }
 
     func rotate(clockwise!: Bool) {
         let key = activePiece.kind.packed
-        let kind = key >> ROTATION_BITS
+        let kind = activePiece.kind.cellCode
         if (kind == O_CODE) { return }
 
         let rotation = key & ROTATION_MASK
@@ -95,7 +106,7 @@ class Tetris<T> where T <: PieceSource {
         private let source: T,
         private let board: Board,
         private var activePiece: ActivePiece,
-        private var nextPieceKind: PieceKind,
+        private let queue: Array<PieceKind>,
     ) {}
 
     private func place(candidate: ActivePiece) {

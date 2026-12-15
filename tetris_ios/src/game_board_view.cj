@@ -1,0 +1,168 @@
+package tetris_ios
+
+import objc.lang.*
+import std.time.MonoTime
+import tetris.{GameSession, HEIGHT}
+import tetris_ios.foundation.{NSTimer, NSNotificationCenter, NSNotification, NSString,
+    UISceneActivationStateForegroundActive}
+import tetris_ios.foundation.{UIView, CGRect}
+
+/**
+ * Displays a game session and applies gestures from the play screen.
+ */
+@ObjC
+class GameBoardView <: UIView {
+    /**
+     * Creates a game view with a zero frame.
+     */
+    public init() {
+        this(CGRect())
+    }
+
+    /**
+     * Creates a game view in the supplied frame.
+     */
+    @ForeignName["initWithFrame:"]
+    public init(frame: CGRect) {
+        this(
+            frame,
+            GameSession(),
+            boardBuf: Array(HEIGHT, repeat: 0),
+            nextBuf: Array(HEIGHT, repeat: 0),
+            highlighted: 0,
+            timer: None,
+            deactivation: None,
+            lastWidth: 0.0,
+            lastHeight: 0.0
+        )
+    }
+
+    /**
+     * Follow the scene hosting this view, including moves between windows.
+     */
+    public override func didMoveToWindow(): Unit {
+        super.didMoveToWindow()
+        pause()
+        let center = NSNotificationCenter.defaultCenter
+        if (let Some(token) <- deactivation) { center.removeObserver(token) }
+        deactivation = None
+
+        let scene = window.flatMap { w => w.windowScene } ?? return;
+        deactivation = center.addObserverForNameObjectQueueUsingBlock(
+            NSString("UISceneWillDeactivateNotification"), scene, None,
+            ObjCBlock({ _: NSNotification => pause() }))
+    }
+
+    /**
+     * Requests a redraw when the board changes size.
+     */
+    public override func layoutSubviews(): Unit {
+        super.layoutSubviews()
+        let area = bounds
+        if (area.size.width != lastWidth || area.size.height != lastHeight) {
+            lastWidth = area.size.width
+            lastHeight = area.size.height
+            setNeedsDisplay()
+        }
+    }
+
+    /**
+     * Draws the board cells intersecting the invalidated rectangle.
+     */
+    public override func drawRect(rect: CGRect): Unit {
+        drawBoard(BoardLayout.fitting(bounds), rect, boardBuf, highlighted)
+    }
+
+    var changed: ?(GameSession) -> Unit = None
+
+    func start() {
+        session.newGame()
+        refreshSession()
+    }
+
+    func resume() {
+        let scene = window.flatMap { w => w.windowScene } ?? return;
+        if (scene.activationState != UISceneActivationStateForegroundActive) { return }
+        session.apply(Resume)
+        refreshSession()
+    }
+
+    func pause() {
+        if (session.nextStep.isNone()) { return }
+        session.apply(Pause, at: MonoTime.now())
+        refreshSession()
+    }
+
+    func updateGesture(active: BoardGesture, state: GestureState, x!: Float64, y!: Float64, time!: Float64) {
+        if (session.nextStep.isNone()) { return }
+        let stepped = session.tick(MonoTime.now())
+        let effect = active.update(state, x: x, y: y, time: time) { action => session.apply(action) }
+
+        // A pending gravity timer already has the right deadline for moves and turns.
+        if (!stepped) {
+            match (effect) {
+                case NoAction => return
+                case MoveOrTurn =>
+                    refreshBoard()
+                    return
+                case Drop => ()
+            }
+        }
+        refreshSession()
+    }
+
+    private GameBoardView(
+        frame: CGRect,
+        private let session: GameSession,
+        private var boardBuf!: Array<UInt32>,
+        private var nextBuf!: Array<UInt32>,
+        private var highlighted!: UInt32,
+
+        private var timer!: ?NSTimer,
+        private var deactivation!: ?ObjCId,
+        private var lastWidth!: Float64,
+        private var lastHeight!: Float64
+    ) {
+        super(frame)
+
+        backgroundColor = Theme.field
+    }
+
+    private func refreshSession() {
+        scheduleStep()
+        refreshBoard()
+        if (let Some(update) <- changed) { update(session) }
+    }
+
+    private func scheduleStep(): Unit {
+        timer?.invalidate()
+        timer = None
+        if (let Some(remaining) <- session.nextStep) {
+            let seconds = Float64(remaining.toNanoseconds()) / 1.0e9
+            timer = NSTimer.scheduledTimerWithTimeIntervalRepeatsBlock(seconds, false,
+                ObjCBlock({ _: NSTimer =>
+                    if (session.tick(MonoTime.now())) {
+                        refreshSession()
+                    } else {
+                        scheduleStep()
+                    }
+                }))
+        }
+    }
+
+    private func refreshBoard() {
+        let layout = BoardLayout.fitting(bounds)
+        session.snapshot(nextBuf)
+        let nextHighlight = session.clearingRows
+
+        invalidateChanges(before: boardBuf, after: nextBuf,
+            previousHighlight: highlighted, nextHighlight: nextHighlight) { col, row, width =>
+            setNeedsDisplayInRect(layout.rect(col: col, row: row, width: width, height: 1))
+        }
+
+        let previous = boardBuf
+        boardBuf = nextBuf
+        nextBuf = previous
+        highlighted = nextHighlight
+    }
+}

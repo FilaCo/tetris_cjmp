@@ -2,6 +2,11 @@ package tetris
 
 import std.time.MonoTime
 
+/**
+ * Number of upcoming pieces visible to the player.
+ */
+public const PREVIEW_COUNT: Int64 = 3
+
 const GRAVITY_INTERVAL_MS = 800
 const CLEAR_INTERVAL_MS = 200
 
@@ -14,6 +19,11 @@ public class GameSession {
      */
     @Frozen
     public init() { this(Tetris<PieceSource>(RandomPieceSource())) }
+
+    /**
+     * Points awarded for completed line clears in this game.
+     */
+    public prop score: Int64 { get() { points } }
 
     /**
      * Current game state, e.g. idle.
@@ -39,10 +49,16 @@ public class GameSession {
     }
 
     /**
+     * Upcoming colour and 4x4 mask, bit zero at top left, nearest first.
+     */
+    public func preview(index: Int64): (CellKind, UInt16) { tetris.preview(index) }
+
+    /**
      * Start a new game.
      */
     @Frozen
     public func newGame(now!: MonoTime = MonoTime.now()): Unit {
+        points = 0
         lastTick = now
         beginPiece(spawned: tetris.start())
     }
@@ -98,7 +114,7 @@ public class GameSession {
             }
             left -= remaining
             if (tetris.hasFullRows) {
-                tetris.compact()
+                points += clearPoints(tetris.compact())
                 beginPiece(spawned: tetris.spawnNext())
             } else {
                 descend()
@@ -117,7 +133,7 @@ public class GameSession {
 
     @Frozen
     init(tetris: Tetris<PieceSource>) {
-        this(tetris, Idle, MonoTime.now())
+        this(tetris, Idle, MonoTime.now(), 0)
     }
 
     @Frozen
@@ -125,6 +141,7 @@ public class GameSession {
         private let tetris: Tetris<PieceSource>,
         private var current: GameState,
         private var lastTick: MonoTime,
+        private var points: Int64,
     ) {}
 
     private func movePiece(action: GameAction) {
@@ -184,4 +201,17 @@ public enum GameState {
      * The next piece could not spawn.
      */
     | GameOver
+}
+
+/**
+ * Points for one simultaneous clear, including hidden rows.
+ */
+const func clearPoints(rows: Int64) {
+    match (rows) {
+        case 1 => 100
+        case 2 => 300
+        case 3 => 500
+        case 4 => 800
+        case _ => 0
+    }
 }

@@ -131,6 +131,16 @@ private class FixedSource <: PieceSource {
     FixedSource(private let kind: Byte) {}
 }
 
+private class SequenceSource <: PieceSource {
+    public func next(): PieceKind {
+        let kind = PieceKind(tetromino: code)
+        code = code % 7 + 1
+        kind
+    }
+
+    private var code = 1u8
+}
+
 @Test
 private class GameSessionCycleTest {
     private func fillBottomRows(game: GameSession) {
@@ -149,6 +159,64 @@ private class GameSessionCycleTest {
         let rows = Array<UInt32>(HEIGHT, repeat: 0)
         game.snapshot(rows)
         rows
+    }
+
+    @TestCase[rows in [0, 1, 2, 3, 4]]
+    private func pointsForSimultaneousClear(rows: Int64) {
+        // arrange
+        let expected = [0, 100, 300, 500, 800]
+
+        // act
+        let points = clearPoints(rows)
+
+        // assert
+        @Expect(expected[rows], points)
+    }
+
+    @TestCase
+    private func scoreChangesOnlyOnCompactionAndResetsOnRestart() {
+        // arrange
+        let game = GameSession(Tetris<PieceSource>(FixedSource(O_CODE)))
+        game.newGame()
+        fillBottomRows(game)
+
+        // act
+        game.apply(Pause)
+        game.advance(Duration.second)
+        let paused = game.score
+        game.apply(Resume)
+        game.advance(Duration.second)
+        let cleared = game.score
+        game.newGame()
+
+        // assert
+        @Expect(0, paused)
+        @Expect(300, cleared)
+        @Expect(0, game.score)
+    }
+
+    @TestCase
+    private func previewsShiftOnlyOnSpawn() {
+        // arrange
+        let game = GameSession(Tetris<PieceSource>(SequenceSource()))
+        game.newGame()
+        let before = Array(PREVIEW_COUNT, { i => game.preview(i)[1] })
+
+        // act
+        game.apply(RotateCw)
+        game.apply(MoveLeft)
+        let moved = Array(PREVIEW_COUNT, { i => game.preview(i)[1] })
+        game.apply(HardDrop)
+        let after = Array(PREVIEW_COUNT, { i => game.preview(i)[1] })
+        let spawned = image(game)
+
+        // assert
+        @Expect(before, moved)
+        for (i in 0..PREVIEW_COUNT) {
+            @Expect(ActivePiece(PieceKind(tetromino: UInt8(i + 2))).boardMask(), before[i])
+            @Expect(ActivePiece(PieceKind(tetromino: UInt8(i + 3))).boardMask(), after[i])
+        }
+        @Expect(if (let O <- cellAt(spawned[1], WIDTH / 2 + 1)) { true } else { false })
     }
 
     @TestCase

@@ -11,6 +11,11 @@
 		D3248DF6E9DEDDFD951780DF /* libc++.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 9A311D9139BAF8A6FF54228D /* libc++.tbd */; };
 		E696904B70EF4162C991A0A1 /* TetrisUIView.h in Headers */ = {isa = PBXBuildFile; fileRef = 121F3E28F2FC00A4E2811255 /* TetrisUIView.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		E74853A920F5B03044F277D2 /* TetrisUIView.m in Sources */ = {isa = PBXBuildFile; fileRef = D73E2DEC374785FC2D724A1F /* TetrisUIView.m */; };
+		F74853A920F5B03044F277D2 /* GameBoardView.m in Sources */ = {isa = PBXBuildFile; fileRef = F73E2DEC374785FC2D724A1F /* GameBoardView.m */; };
+		A04853A920F5B03044F277D2 /* GameButton.m in Sources */ = {isa = PBXBuildFile; fileRef = A03E2DEC374785FC2D724A1F /* GameButton.m */; };
+		A14853A920F5B03044F277D2 /* PiecePreview.m in Sources */ = {isa = PBXBuildFile; fileRef = A13E2DEC374785FC2D724A1F /* PiecePreview.m */; };
+		A24853A920F5B03044F277D2 /* GameHUD.m in Sources */ = {isa = PBXBuildFile; fileRef = A23E2DEC374785FC2D724A1F /* GameHUD.m */; };
+		A34853A920F5B03044F277D2 /* GameMenu.m in Sources */ = {isa = PBXBuildFile; fileRef = A33E2DEC374785FC2D724A1F /* GameMenu.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -24,11 +29,16 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		121F3E28F2FC00A4E2811255 /* TetrisUIView.h */ = {isa = PBXFileReference; name = TetrisUIView.h; path = ../tetris_ios/target/generated/TetrisUIView.h; sourceTree = SOURCE_ROOT; };
+		121F3E28F2FC00A4E2811255 /* TetrisUIView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = TetrisUIView.h; path = ../tetris_ios/target/generated/TetrisUIView.h; sourceTree = SOURCE_ROOT; };
 		141F4B7530C97D6F0098564D /* TetrisKit.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = TetrisKit.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		14C3198130C963940009C07F /* tetris.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = tetris.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9A311D9139BAF8A6FF54228D /* libc++.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = "libc++.tbd"; path = "usr/lib/libc++.tbd"; sourceTree = SDKROOT; };
-		D73E2DEC374785FC2D724A1F /* TetrisUIView.m */ = {isa = PBXFileReference; name = TetrisUIView.m; path = ../tetris_ios/target/generated/TetrisUIView.m; sourceTree = SOURCE_ROOT; };
+		D73E2DEC374785FC2D724A1F /* TetrisUIView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = TetrisUIView.m; path = ../tetris_ios/target/generated/TetrisUIView.m; sourceTree = SOURCE_ROOT; };
+		F73E2DEC374785FC2D724A1F /* GameBoardView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = GameBoardView.m; path = ../tetris_ios/target/generated/GameBoardView.m; sourceTree = SOURCE_ROOT; };
+		A03E2DEC374785FC2D724A1F /* GameButton.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = GameButton.m; path = ../tetris_ios/target/generated/GameButton.m; sourceTree = SOURCE_ROOT; };
+		A13E2DEC374785FC2D724A1F /* PiecePreview.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = PiecePreview.m; path = ../tetris_ios/target/generated/PiecePreview.m; sourceTree = SOURCE_ROOT; };
+		A23E2DEC374785FC2D724A1F /* GameHUD.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = GameHUD.m; path = ../tetris_ios/target/generated/GameHUD.m; sourceTree = SOURCE_ROOT; };
+		A33E2DEC374785FC2D724A1F /* GameMenu.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = GameMenu.m; path = ../tetris_ios/target/generated/GameMenu.m; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -61,15 +71,19 @@
 /* Begin PBXFrameworksBuildPhase section */
 		0B17E75A262A1C43718D38B3 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
 			files = (
 			);
+			runOnlyForDeploymentPostprocessing = 0;
 		};
 		C9CA43754B6AE8F4038EAFE6 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
 			files = (
 				8AB7EEC8266F1D5BA0F94533 /* TetrisKit.framework in Frameworks */,
 				D3248DF6E9DEDDFD951780DF /* libc++.tbd in Frameworks */,
 			);
+			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
@@ -79,6 +93,11 @@
 			children = (
 				121F3E28F2FC00A4E2811255 /* TetrisUIView.h */,
 				D73E2DEC374785FC2D724A1F /* TetrisUIView.m */,
+				F73E2DEC374785FC2D724A1F /* GameBoardView.m */,
+				A03E2DEC374785FC2D724A1F /* GameButton.m */,
+				A13E2DEC374785FC2D724A1F /* PiecePreview.m */,
+				A23E2DEC374785FC2D724A1F /* GameHUD.m */,
+				A33E2DEC374785FC2D724A1F /* GameMenu.m */,
 				297964772442631216FCA0D9 /* tetris */,
 				3EA279C3BAA54D8A7B42FFDB /* TetrisKit */,
 				A779D12E74065C28EEDF7B2C /* Frameworks */,
@@ -108,9 +127,11 @@
 /* Begin PBXHeadersBuildPhase section */
 		1E77291BCC70312CEB2B653B /* Headers */ = {
 			isa = PBXHeadersBuildPhase;
+			buildActionMask = 2147483647;
 			files = (
 				E696904B70EF4162C991A0A1 /* TetrisUIView.h in Headers */,
 			);
+			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXHeadersBuildPhase section */
 
@@ -126,6 +147,8 @@
 				3A2E5E4BD2474459680BE0DB /* Resources */,
 			);
 			buildRules = (
+			);
+			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
 				3EA279C3BAA54D8A7B42FFDB /* TetrisKit */,
@@ -194,13 +217,17 @@
 /* Begin PBXResourcesBuildPhase section */
 		3A2E5E4BD2474459680BE0DB /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
 			files = (
 			);
+			runOnlyForDeploymentPostprocessing = 0;
 		};
 		7E80E4146B2C08910C1C924C /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
 			files = (
 			);
+			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
@@ -208,31 +235,53 @@
 		3DAFBD650C569E304442ACDC /* Run Script */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
 			name = "Run Script";
 			outputPaths = (
 				"$(TETRIS_CJ_ARTIFACT)",
 				"$(TETRIS_OBJC_INTEROP_OUTPUT_DIR)/TetrisUIView.h",
+				"$(TETRIS_OBJC_INTEROP_OUTPUT_DIR)/GameBoardView.h",
+				"$(TETRIS_OBJC_INTEROP_OUTPUT_DIR)/GameButton.h",
+				"$(TETRIS_OBJC_INTEROP_OUTPUT_DIR)/PiecePreview.h",
+				"$(TETRIS_OBJC_INTEROP_OUTPUT_DIR)/GameHUD.h",
+				"$(TETRIS_OBJC_INTEROP_OUTPUT_DIR)/GameMenu.h",
 				"$(TETRIS_OBJC_INTEROP_OUTPUT_DIR)/TetrisUIView.m",
+				"$(TETRIS_OBJC_INTEROP_OUTPUT_DIR)/GameBoardView.m",
+				"$(TETRIS_OBJC_INTEROP_OUTPUT_DIR)/GameButton.m",
+				"$(TETRIS_OBJC_INTEROP_OUTPUT_DIR)/PiecePreview.m",
+				"$(TETRIS_OBJC_INTEROP_OUTPUT_DIR)/GameHUD.m",
+				"$(TETRIS_OBJC_INTEROP_OUTPUT_DIR)/GameMenu.m",
 			);
+			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = (
-				"exec /bin/bash \"$SRCROOT/../tetris_ios/scripts/xcode-build.sh\"",
-				"",
-			);
+			shellScript = "exec /bin/bash \"$SRCROOT/../tetris_ios/scripts/xcode-build.sh\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		530C077957E5DE61B9EC7ADB /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
 			files = (
 				E74853A920F5B03044F277D2 /* TetrisUIView.m in Sources */,
+				F74853A920F5B03044F277D2 /* GameBoardView.m in Sources */,
+				A04853A920F5B03044F277D2 /* GameButton.m in Sources */,
+				A14853A920F5B03044F277D2 /* PiecePreview.m in Sources */,
+				A24853A920F5B03044F277D2 /* GameHUD.m in Sources */,
+				A34853A920F5B03044F277D2 /* GameMenu.m in Sources */,
 			);
+			runOnlyForDeploymentPostprocessing = 0;
 		};
 		D5312F0EE5E57FD159392E6D /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
 			files = (
 			);
+			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
@@ -245,7 +294,7 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		2D49EB658A703F3D66FDE04A /* Debug configuration for PBXProject "tetris" */ = {
+		2D49EB658A703F3D66FDE04A /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -310,7 +359,7 @@
 			};
 			name = Debug;
 		};
-		6C52C8427BC1591B85955636 /* Release configuration for PBXNativeTarget "TetrisKit" */ = {
+		6C52C8427BC1591B85955636 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUILD_LIBRARY_FOR_DISTRIBUTION = YES;
@@ -359,7 +408,7 @@
 			};
 			name = Release;
 		};
-		8830E9F983618421A1E467B6 /* Release configuration for PBXNativeTarget "tetris" */ = {
+		8830E9F983618421A1E467B6 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -371,6 +420,7 @@
 				ENABLE_DEBUG_DYLIB = NO;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -382,6 +432,10 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = dev.filaco.tetris;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -394,7 +448,7 @@
 			};
 			name = Release;
 		};
-		91B27B5515154E0A985FB767 /* Debug configuration for PBXNativeTarget "TetrisKit" */ = {
+		91B27B5515154E0A985FB767 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUILD_LIBRARY_FOR_DISTRIBUTION = YES;
@@ -444,7 +498,7 @@
 			};
 			name = Debug;
 		};
-		C5573A7D30062F5C685FE195 /* Release configuration for PBXProject "tetris" */ = {
+		C5573A7D30062F5C685FE195 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -502,7 +556,7 @@
 			};
 			name = Release;
 		};
-		C7B41B10DE83C2502446D588 /* Debug configuration for PBXNativeTarget "tetris" */ = {
+		C7B41B10DE83C2502446D588 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -514,6 +568,7 @@
 				ENABLE_DEBUG_DYLIB = NO;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -524,6 +579,10 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = dev.filaco.tetris;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -542,29 +601,31 @@
 		59C9282EAE52A44786653ADD /* Build configuration list for PBXProject "tetris" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				2D49EB658A703F3D66FDE04A /* Debug configuration for PBXProject "tetris" */,
-				C5573A7D30062F5C685FE195 /* Release configuration for PBXProject "tetris" */,
+				2D49EB658A703F3D66FDE04A /* Debug */,
+				C5573A7D30062F5C685FE195 /* Release */,
 			);
+			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 		91CBB5D67ADF7A9698934E1B /* Build configuration list for PBXNativeTarget "tetris" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				C7B41B10DE83C2502446D588 /* Debug configuration for PBXNativeTarget "tetris" */,
-				8830E9F983618421A1E467B6 /* Release configuration for PBXNativeTarget "tetris" */,
+				C7B41B10DE83C2502446D588 /* Debug */,
+				8830E9F983618421A1E467B6 /* Release */,
 			);
+			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 		ABF5388D691ACA4B6C8200CE /* Build configuration list for PBXNativeTarget "TetrisKit" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				91B27B5515154E0A985FB767 /* Debug configuration for PBXNativeTarget "TetrisKit" */,
-				6C52C8427BC1591B85955636 /* Release configuration for PBXNativeTarget "TetrisKit" */,
+				91B27B5515154E0A985FB767 /* Debug */,
+				6C52C8427BC1591B85955636 /* Release */,
 			);
+			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
 	};
 	rootObject = 3488588186D7683E5BA8566C /* Project object */;
-	validationLevel = 1;
 }

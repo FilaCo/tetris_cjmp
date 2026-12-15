@@ -1,10 +1,21 @@
 package tetris_ios
 
 import tetris.{HEIGHT, WIDTH, cellAt}
-import tetris_ios.foundation.{CGRect, UIColor, UIRectFill}
+import tetris_ios.foundation.{CGRect, UIColor, UIRectFill, UIRectFillUsingBlendMode, kCGBlendModeNormal}
 
 func drawBoard(layout: BoardLayout, rect: CGRect, board: Array<UInt32>, highlighted: UInt32) {
-    fillRect(rect, UIColor.blackColor)
+    fillRect(rect, Theme.field)
+    Theme.grid.setFill()
+    for (col in 1..WIDTH) {
+        var line = layout.rect(col: col, row: 0, width: 1, height: HEIGHT)
+        line.size.width = 0.5
+        if (intersects(line, rect)) { UIRectFillUsingBlendMode(line, kCGBlendModeNormal) }
+    }
+    for (row in 1..HEIGHT) {
+        var line = layout.rect(col: 0, row: row, width: WIDTH, height: 1)
+        line.size.height = 0.5
+        if (intersects(line, rect)) { UIRectFillUsingBlendMode(line, kCGBlendModeNormal) }
+    }
 
     for (row in 0..HEIGHT) {
         let rowBits = board[row]
@@ -18,7 +29,7 @@ func drawBoard(layout: BoardLayout, rect: CGRect, board: Array<UInt32>, highligh
             let cell = layout.rect(col: col, row: row, width: 1, height: 1)
             if (!intersects(cell, rect)) { continue }
             if (rowHighlighted) {
-                fillRect(cell, UIColor.whiteColor)
+                fillRect(cell, Theme.cream)
             } else {
                 tile.drawInRect(cell)
             }
