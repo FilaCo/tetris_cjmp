@@ -18,7 +18,7 @@ public class GameSession {
      * Creates an empty session. Call newGame to start the game.
      */
     @Frozen
-    public init() { this(Tetris<PieceSource>(RandomPieceSource())) }
+    public init() { this(Tetris<PieceSource>(BagPieceSource())) }
 
     /**
      * Points awarded for completed line clears in this game.

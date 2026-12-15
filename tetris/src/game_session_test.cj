@@ -126,19 +126,25 @@ private class GameSessionTest {
 }
 
 private class FixedSource <: PieceSource {
+    public func reset(): Unit {}
+
     public func next(): PieceKind { PieceKind(tetromino: kind) }
 
     FixedSource(private let kind: Byte) {}
 }
 
 private class SequenceSource <: PieceSource {
+    public func reset(): Unit { code = I_CODE }
+
     public func next(): PieceKind {
         let kind = PieceKind(tetromino: code)
-        code = code % 7 + 1
+        code = code % Byte(TETROMINO_COUNT) + 1
         kind
     }
 
-    private var code = 1u8
+    init() { this(I_CODE) }
+
+    private SequenceSource(private var code: Byte) {}
 }
 
 @Test

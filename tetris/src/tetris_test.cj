@@ -27,11 +27,39 @@ private class ActivePieceTest {
 }
 
 @Test
+private class BagPieceSourceTest {
+    @TestCase[value in random()]
+    private func eachBagContainsEveryPieceOnce(value: Byte) {
+        // arrange
+        let source = BagPieceSource(rnd: Random(BENCH_SEED))
+        for (_ in 0..Int64(value)) {
+            source.next()
+        }
+
+        // act
+        source.reset()
+        let bags = Array(3, { _ =>
+            let counts = Array<Int64>(TETROMINO_COUNT, repeat: 0)
+            for (_ in 0..TETROMINO_COUNT) {
+                let code = source.next().packed >> ROTATION_BITS
+                counts[Int64(code) - 1]++
+            }
+            counts
+        })
+
+        // assert
+        for (counts in bags) {
+            @Expect(Array<Int64>(TETROMINO_COUNT, repeat: 1), counts)
+        }
+    }
+}
+
+@Test
 private class TetrisTest {
     @TestCase[left in [true, false]]
     private func rejectedMoveAtWallPreservesSnapshot(left: Bool) {
         // arrange
-        let game = Tetris(RandomPieceSource(rnd: Random(BENCH_SEED)))
+        let game = Tetris(BagPieceSource(rnd: Random(BENCH_SEED)))
         game.start()
         let move = { => if (left) { game.tryMoveLeft() } else { game.tryMoveRight() } }
         for (_ in 0..WIDTH) {
@@ -57,6 +85,7 @@ private class TetrisTest {
     private func startDrawsTheActiveAndNextPieces() {
         // arrange
         let source = mock<PieceSource>()
+        @On(source.reset()).returns(())
         @On(source.next()).returns(PieceKind(HORIZONTAL_I_KEY)).times(4)
         let game = Tetris(source)
         let actual = Array<UInt32>(HEIGHT, repeat: 0)

@@ -2,16 +2,45 @@ package tetris
 
 import std.random.Random
 
+/**
+ * Number of permutations of the seven tetrominoes (7!).
+ */
+private const BAG_PERMUTATIONS = 5040u16
+
 interface PieceSource {
+    func reset(): Unit
     func next(): PieceKind
 }
 
-class RandomPieceSource <: PieceSource {
-    public func next(): PieceKind {
-        PieceKind(tetromino: (rnd.nextUInt8(Byte(TETROMINO_COUNT)) + 1))
+class BagPieceSource <: PieceSource {
+    public func reset(): Unit {
+        remaining = bag.size
+        rank = Int64(rnd.nextUInt16(BAG_PERMUTATIONS))
     }
 
-    RandomPieceSource(private let rnd!: Random = Random()) {}
+    public func next(): PieceKind {
+        if (remaining == 0) { reset() }
+
+        // Decode one Fisher-Yates choice at a time in bases 7, 6, ..., 1.
+        let index = rank % remaining
+        rank = rank / remaining
+        remaining--
+        let code = bag[index]
+        bag[index] = bag[remaining]
+        bag[remaining] = code
+        PieceKind(tetromino: code)
+    }
+
+    init(rnd!: Random = Random()) {
+        this(rnd, Array<Byte>(TETROMINO_COUNT, { i => Byte(i + 1) }))
+    }
+
+    private BagPieceSource(
+        private let rnd: Random,
+        private let bag: Array<Byte>,
+        private var remaining!: Int64 = 0,
+        private var rank!: Int64 = 0,
+    ) {}
 }
 
 private const SPAWN_COL = WIDTH / 2
@@ -29,6 +58,7 @@ class Tetris<T> where T <: PieceSource {
     prop clearingRows: UInt32 { get() { full >> HIDDEN_ROWS } }
 
     func start() {
+        source.reset()
         board.clear()
         full = 0
 
