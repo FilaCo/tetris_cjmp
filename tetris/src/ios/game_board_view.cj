@@ -4,7 +4,6 @@ package tetris
 import tetris.game.*
 import tetris.ui.*
 import objc.lang.*
-import std.time.MonoTime
 import tetris.foundation.{NSTimer, NSNotificationCenter, NSNotification, NSString,
     UISceneActivationStateForegroundActive}
 import tetris.foundation.{UIView, CGRect}
@@ -28,7 +27,7 @@ class GameBoardView <: UIView {
     public init(frame: CGRect) {
         this(
             frame,
-            GameSession(),
+            GameViewModel(settings: loadControls()),
             boardBuf: Array(HEIGHT, repeat: 0),
             nextBuf: Array(HEIGHT, repeat: 0),
             highlighted: 0,
@@ -45,14 +44,14 @@ class GameBoardView <: UIView {
      */
     public override func didMoveToWindow(): Unit {
         super.didMoveToWindow()
-        pause()
+        send(PauseGame)
         let center = NSNotificationCenter.defaultCenter
         if (let Some(token) <- deactivation) { center.removeObserver(token) }
         deactivation = None
         observerKeepAlive = None
 
         let scene = window.flatMap { w => w.windowScene } ?? return;
-        let block = ObjCBlock({ _: NSNotification => pause() })
+        let block = ObjCBlock({ _: NSNotification => send(PauseGame) })
         observerKeepAlive = block
         deactivation = center.addObserverForNameObjectQueueUsingBlock(
             NSString("UISceneWillDeactivateNotification"), scene, None, block)
@@ -78,42 +77,31 @@ class GameBoardView <: UIView {
         paintBoard(boardLayout(bounds), rect, boardBuf, highlighted, skyline)
     }
 
-    var changed: ?(GameSession) -> Unit = None
+    var changed: ?(ViewUpdate) -> Unit = None
 
-    func start() {
-        session.newGame()
-        refreshSession()
-    }
-
-    func resume() {
-        let scene = window.flatMap { w => w.windowScene } ?? return;
-        if (scene.activationState != UISceneActivationStateForegroundActive) { return }
-        session.apply(Resume)
-        refreshSession()
-    }
-
-    func pause() {
-        if (session.nextStep.isNone()) { return }
-        session.apply(Pause, at: MonoTime.now())
-        refreshSession()
-    }
-
-    func updateGesture(active: BoardGesture, state: GestureState, x!: Float64, y!: Float64, time!: Float64) {
-        if (session.nextStep.isNone()) { return }
-        let stepped = session.tick(MonoTime.now())
-        let effect = active.update(state, x: x, y: y, time: time) { action => session.apply(action) }
-
-        // A pending gravity timer already has the right deadline for moves and turns.
-        if (!stepped) {
-            match (effect) {
-                case NoAction => return
-                case MoveOrTurn =>
-                    refreshBoard()
-                    return
-                case Drop => ()
-            }
+    func send(action: MenuAction) {
+        if (let ResumeGame <- action) {
+            let scene = window.flatMap { w => w.windowScene } ?? return;
+            if (scene.activationState != UISceneActivationStateForegroundActive) { return }
         }
-        refreshSession()
+        render(model.send(action))
+    }
+
+    func render(update: ViewUpdate) {
+        match (update) {
+            case Unchanged => return
+            case BoardOnly =>
+                refreshBoard()
+                return
+            case TimerOnly =>
+                scheduleStep()
+                return
+            case SessionChanged =>
+                scheduleStep()
+                refreshBoard()
+            case MenuChanged | SettingsChanged => ()
+        }
+        if (let Some(notify) <- changed) { notify(update) }
     }
 
     /**
@@ -124,7 +112,7 @@ class GameBoardView <: UIView {
 
     private GameBoardView(
         frame: CGRect,
-        private let session: GameSession,
+        let model: GameViewModel,
         private var boardBuf!: Array<UInt32>,
         private var nextBuf!: Array<UInt32>,
         private var highlighted!: UInt32,
@@ -140,25 +128,13 @@ class GameBoardView <: UIView {
         backgroundColor = Theme.field
     }
 
-    private func refreshSession() {
-        scheduleStep()
-        refreshBoard()
-        if (let Some(update) <- changed) { update(session) }
-    }
-
     private func scheduleStep(): Unit {
         timer?.invalidate()
         timer = None
         timerKeepAlive = None
-        if (let Some(remaining) <- session.nextStep) {
+        if (let Some(remaining) <- model.game.nextStep) {
             let seconds = Float64(remaining.toNanoseconds()) / 1.0e9
-            let block = ObjCBlock({ _: NSTimer =>
-                if (session.tick(MonoTime.now())) {
-                    refreshSession()
-                } else {
-                    scheduleStep()
-                }
-            })
+            let block = ObjCBlock({ _: NSTimer => render(model.tick()) })
             timerKeepAlive = block
             timer = NSTimer.scheduledTimerWithTimeIntervalRepeatsBlock(seconds, false, block)
         }
@@ -166,6 +142,7 @@ class GameBoardView <: UIView {
 
     private func refreshBoard() {
         let layout = boardLayout(bounds)
+        let session = model.game
         session.snapshot(nextBuf)
         let nextHighlight = session.clearingRows
 

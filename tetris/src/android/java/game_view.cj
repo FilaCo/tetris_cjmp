@@ -3,7 +3,6 @@ package tetris
 
 import tetris.game.*
 import tetris.ui.*
-import std.time.MonoTime
 import java.lang.*
 
 private const ID_PLAY = 1i32
@@ -19,19 +18,23 @@ private const ID_PAUSE = 9i32
 private const NANOS_PER_MILLISECOND = 1_000_000
 
 /**
- * Owns navigation, gestures and the session. Uses Android widgets and Canvas directly.
+ * Connects Android widgets, input and timer callbacks to the shared screen model.
  */
 @Java
 public class GameView <: FrameLayout & Runnable & View_OnClickListener {
     private let options: SharedPreferences
     private let ui: AndroidControls
     private let painter: GamePainter
-    private var playing = false
+    private let model: GameViewModel
+    private var pauseButtonVisible = false
 
     public init(context: ?Context) {
         super(context)
         let ctx = context.getOrThrow()
         options = ctx.getSharedPreferences(JString("controls"), 0).getOrThrow()
+        let full = options.getBoolean(JString("fullCellDrag"), false)
+        let mode = options.getLong(JString("flickMode"), 0)
+        model = GameViewModel(settings: GameSettings(fullCellDrag: full, mode: decodeFlickMode(mode)))
         ui = AndroidControls(ctx)
         painter = GamePainter(ui)
     }
@@ -40,203 +43,101 @@ public class GameView <: FrameLayout & Runnable & View_OnClickListener {
         super.onAttachedToWindow()
         setBackgroundColor(PLUM)
         setWillNotDraw(false)
-        let full = options.getBoolean(JString("fullCellDrag"), false)
-        let mode = options.getLong(JString("flickMode"), 0)
-        settings = GameSettings(fullCellDrag: full, mode: decodeFlickMode(mode))
         refresh()
     }
 
-    /** Leave system navigation to Android only on the title screen. */
+    /**
+     * Leave system navigation to Android only on the title screen.
+     */
     public func handleBack(): Bool {
-        match (screen) {
-            case Title => return false
-            case Playing => pauseGame()
-            case PauseMenu => resumeGame()
-            case Result => leave()
-            case Help | Settings | PauseSettings | ConfirmRestart | ConfirmExit => cancelMenu()
-        }
-        return true
+        let update = model.send(GoBack)
+        if (let Unchanged <- update) { return false }
+        render(update)
+        true
     }
 
-    /**
-     * Starts a game or requests restart confirmation.
-     */
-    private func play(): Unit {
-        screen = screen.restart()
-        if (let Playing <- screen) { game.newGame() }
-        refresh()
-    }
+    public override func run(): Unit { render(model.tick()) }
 
-    /**
-     * Requests confirmation before leaving a paused game.
-     */
-    private func leave(): Unit {
-        screen = screen.home()
-        refresh()
-    }
-
-    /**
-     * Returns to the preceding menu.
-     */
-    private func cancelMenu(): Unit {
-        screen = screen.cancel()
-        refresh()
-    }
-
-    /**
-     * Shows controls for the selected gesture settings.
-     */
-    private func help(): Unit {
-        screen = Help
-        refresh()
-    }
-
-    /**
-     * Opens settings from the title or pause menu.
-     */
-    private func preferences(): Unit {
-        screen = if (let PauseMenu <- screen) { PauseSettings } else { Settings }
-        refresh()
-    }
-
-    /**
-     * Updates and saves one control preference.
-     */
-    private func changeSetting(drag: Bool): Unit {
-        if (drag) { settings.toggleDrag() } else { settings.cycleFlick() }
-        let editor = options.edit().getOrThrow()
-        editor.putBoolean(JString("fullCellDrag"), settings.fullCell)
-        editor.putLong(JString("flickMode"), encodeFlickMode(settings.flickMode))
-        editor.apply()
-        refresh()
-    }
-
-    /**
-     * Freezes the game clock before displaying the pause menu.
-     */
-    private func pauseGame(): Unit {
-        if (let Playing <- screen) {
-            game.apply(Pause, at: MonoTime.now())
-            screen = PauseMenu
-            refresh()
-        }
-    }
-
-    /**
-     * Continues with the time remaining at pause.
-     */
-    private func resumeGame(): Unit {
-        game.apply(Resume)
-        screen = Playing
-        refresh()
-    }
-
-    /**
-     * Advances the session on a one-shot timer callback.
-     */
-    public override func run(): Unit {
-        if (let Playing <- screen) {
-            game.tick(MonoTime.now())
-            refresh()
-        }
-    }
-
-    /**
-     * Processes one MotionEvent sample in dp and seconds.
-     */
-    private func touch(phase: Int32, x: Float64, y: Float64, time: Float64,
-        cell: Float64, mid: Float64): Unit {
-        if (let Playing <- screen) {
-            if (phase == MotionEvent.ACTION_DOWN) {
-                gesture = BoardGesture(x: x, y: y, startTime: time, cellSize: cell, midX: mid,
-                    fullCell: settings.fullCell, flickMillis: settings.flickMode.millis)
-                return
-            }
-            let active = gesture ?? return;
-            if (phase != MotionEvent.ACTION_MOVE) { gesture = None }
-            if (phase != MotionEvent.ACTION_UP && phase != MotionEvent.ACTION_MOVE) { return }
-            let stepped = game.tick(MonoTime.now())
-            let effect = active.update(if (phase == MotionEvent.ACTION_UP) { End } else { Move }, x: x, y: y, time: time) {
-                action => game.apply(action)
-            }
-            if (!stepped) {
-                match (effect) {
-                    case NoAction => return
-                    case MoveOrTurn =>
-                        invalidate()
-                        return
-                    case Drop => ()
-                }
-            }
-            refresh()
+    private func render(update: ViewUpdate) {
+        match (update) {
+            case Unchanged => ()
+            case BoardOnly => invalidate()
+            case TimerOnly => scheduleStep()
+            case SessionChanged | MenuChanged => refresh()
+            case SettingsChanged =>
+                let editor = options.edit().getOrThrow()
+                editor.putBoolean(JString("fullCellDrag"), model.settings.fullCell)
+                editor.putLong(JString("flickMode"), encodeFlickMode(model.settings.flickMode))
+                editor.apply()
+                refresh()
         }
     }
 
     public override func onDetachedFromWindow(): Unit {
-        pauseGame()
+        render(model.send(PauseGame))
         removeCallbacks(this)
         super.onDetachedFromWindow()
     }
 
     public override func onWindowFocusChanged(focused: Bool): Unit {
         super.onWindowFocusChanged(focused)
-        if (!focused) { pauseGame() }
+        if (!focused) { render(model.send(PauseGame)) }
     }
 
     public override func onSizeChanged(w: Int32, h: Int32, oldW: Int32, oldH: Int32): Unit {
         super.onSizeChanged(w, h, oldW, oldH)
         painter.resize(w, h)
-        gesture = None
+        model.cancelGesture()
         positionControls()
     }
 
     public override func onTouchEvent(event: ?MotionEvent): Bool {
-        if (!playing) { return false }
+        if (!pauseButtonVisible) { return false }
         let e = event ?? return false
         let phase = e.getActionMasked()
         let scale = Float64(ui.density)
-        touch(if (phase == MotionEvent.ACTION_POINTER_DOWN) { MotionEvent.ACTION_CANCEL } else { phase },
-            Float64(e.getX()) / scale, Float64(e.getY()) / scale, Float64(e.getEventTime()) / 1000.0,
-            Float64(painter.fieldWidth) / (10.0 * scale), Float64(getWidth()) / (2.0 * scale))
+        let x = Float64(e.getX()) / scale
+        let y = Float64(e.getY()) / scale
+        let time = Float64(e.getEventTime()) / 1000.0
+        match {
+            case phase == MotionEvent.ACTION_DOWN =>
+                model.beginGesture(x: x, y: y, time: time, cellSize: Float64(painter.fieldWidth) / (Float64(WIDTH) * scale),
+                    midX: Float64(getWidth()) / (2.0 * scale))
+            case phase == MotionEvent.ACTION_MOVE || phase == MotionEvent.ACTION_UP =>
+                let state = if (phase == MotionEvent.ACTION_UP) { GestureState.End } else { GestureState.Move }
+                render(model.updateGesture(state, x: x, y: y, time: time))
+            case _ => model.cancelGesture()
+        }
         return true
     }
 
     public override func onDraw(target: ?Canvas): Unit {
-        painter.draw(target ?? return, game, screen)
+        painter.draw(target ?? return, model.game, model.screen)
     }
 
-    private let game = GameSession()
-    private var screen = MenuState.Title
-    private var settings = GameSettings()
-    private var gesture: ?BoardGesture = None
+    private func scheduleStep() {
+        removeCallbacks(this)
+        if (let Some(delay) <- model.game.nextStep) {
+            postDelayed(this, (delay.toNanoseconds() + NANOS_PER_MILLISECOND - 1) / NANOS_PER_MILLISECOND)
+        }
+    }
 
     private func refresh() {
-        if (let GameOver <- game.state) {
-            match (screen) {
-                case Playing | PauseMenu => screen = Result
-                case _ => ()
+        scheduleStep()
+        if (let Playing <- model.screen) {
+            if (!pauseButtonVisible) {
+                pauseButtonVisible = true
+                removeAllViews()
+                let pause = ui.button("Ⅱ", PEACH, this, ID_PAUSE)
+                pause.setTypeface(Typeface.DEFAULT_BOLD)
+                pause.setContentDescription(caption("Pause"))
+                addView(pause, ui.dp(48), ui.dp(48))
+                positionControls()
             }
-        }
-        if (let Playing <- screen) {
-            if (let Some(delay) <- game.nextStep) {
-                removeCallbacks(this)
-                if (!playing) {
-                    playing = true
-                    removeAllViews()
-                    let pause = ui.button("Ⅱ", PEACH, this, ID_PAUSE)
-                    pause.setTypeface(Typeface.DEFAULT_BOLD)
-                    pause.setContentDescription(caption("Pause"))
-                    addView(pause, ui.dp(48), ui.dp(48))
-                    positionControls()
-                }
-                invalidate()
-                postDelayed(this, (delay.toNanoseconds() + NANOS_PER_MILLISECOND - 1) / NANOS_PER_MILLISECOND)
-            }
+            invalidate()
             return
         }
-        gesture = None
-        removeCallbacks(this)
-        playing = false
+        pauseButtonVisible = false
         removeAllViews()
         showMenu()
         positionControls()
@@ -245,7 +146,7 @@ public class GameView <: FrameLayout & Runnable & View_OnClickListener {
 
     private func positionControls() {
         let child = getChildAt(0) ?? return;
-        if (playing) {
+        if (pauseButtonVisible) {
             let span = max(painter.fieldWidth, min(ui.dp(320), getWidth() - ui.dp(32)))
             child.setX(Float32(getWidth() + span) / 2.0 - Float32(ui.dp(48)))
             child.setY(Float32(painter.top - ui.dp(62)))
@@ -257,21 +158,24 @@ public class GameView <: FrameLayout & Runnable & View_OnClickListener {
 
     public override func onClick(view: ?View): Unit {
         let id = (view ?? return).getId()
-        match {
-            case id == ID_PLAY => play()
-            case id == ID_HELP => help()
-            case id == ID_SETTINGS => preferences()
-            case id == ID_BACK => cancelMenu()
-            case id == ID_DRAG => changeSetting(true)
-            case id == ID_SWIPE => changeSetting(false)
-            case id == ID_RESUME => resumeGame()
-            case id == ID_LEAVE => leave()
-            case id == ID_PAUSE => pauseGame()
-            case _ => ()
+        let action: MenuAction = match {
+            case id == ID_PLAY => PlayGame
+            case id == ID_HELP => OpenHelp
+            case id == ID_SETTINGS => OpenSettings
+            case id == ID_BACK => GoBack
+            case id == ID_DRAG => ToggleDrag
+            case id == ID_SWIPE => CycleFlick
+            case id == ID_RESUME => ResumeGame
+            case id == ID_LEAVE => LeaveGame
+            case id == ID_PAUSE => PauseGame
+            case _ => return
         }
+        render(model.send(action))
     }
 
     private func showMenu() {
+        let screen = model.screen
+        let settings = model.settings
         match (screen) {
             case Title =>
                 let card = ui.menu(this, "", false)
@@ -302,7 +206,7 @@ public class GameView <: FrameLayout & Runnable & View_OnClickListener {
                 ui.control(card, "MAIN MENU", LILAC, this, ID_LEAVE)
             case Result =>
                 let card = ui.menu(this, "GAME OVER", true)
-                ui.label(card, "SCORE ${game.score}", 22)
+                ui.label(card, "SCORE ${model.game.score}", 22)
                 ui.control(card, "PLAY AGAIN", PEACH, this, ID_PLAY)
                 ui.control(card, "MAIN MENU", LILAC, this, ID_LEAVE)
             case ConfirmRestart | ConfirmExit =>
