@@ -2,6 +2,7 @@ package dev.filaco.tetris
 
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.Espresso.pressBack
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.swipeDown
 import androidx.test.espresso.action.ViewActions.swipeLeft
@@ -19,11 +20,47 @@ import tetris.GameView
 @RunWith(AndroidJUnit4::class)
 class GameViewTest {
     @Test
-    fun boardAcceptsGesturesAndCanStillPause() {
+    fun backPausesAndResumesTheGame() {
+        // arrange
         ActivityScenario.launch(MainActivity::class.java).use {
             onView(withText("PLAY")).perform(click())
+
+            // act & assert
+            pressBack()
+            onView(withText("PAUSED")).check(matches(isDisplayed()))
+
+            pressBack()
+            onView(withContentDescription("Pause")).check(matches(isDisplayed()))
+        }
+    }
+
+    @Test
+    fun backFromPauseSubmenusKeepsTheGamePaused() {
+        // arrange
+        ActivityScenario.launch(MainActivity::class.java).use {
+            onView(withText("PLAY")).perform(click())
+            pressBack()
+
+            // act & assert
+            for (option in listOf("SETTINGS", "RESTART", "MAIN MENU")) {
+                onView(withText(option)).perform(click())
+                pressBack()
+                onView(withText("RESUME")).check(matches(isDisplayed()))
+            }
+        }
+    }
+
+    @Test
+    fun boardAcceptsGesturesAndCanStillPause() {
+        // arrange
+        ActivityScenario.launch(MainActivity::class.java).use {
+            onView(withText("PLAY")).perform(click())
+
+            // act
             onView(isAssignableFrom(GameView::class.java)).perform(click(), swipeLeft(), swipeDown())
             onView(withContentDescription("Pause")).perform(click())
+
+            // assert
             onView(withText("PAUSED")).check(matches(isDisplayed()))
         }
     }
@@ -35,12 +72,11 @@ class GameViewTest {
             onView(withText("PLAY")).perform(click())
             onView(withContentDescription("Pause")).perform(click())
 
-            // act
+            // act & assert
             onView(withText("SETTINGS")).perform(click())
             onView(withText(startsWith("HARD DROP SWIPE"))).check(matches(isDisplayed()))
-            onView(withText("BACK")).perform(click())
 
-            // assert
+            onView(withText("BACK")).perform(click())
             onView(withText("PAUSED")).check(matches(isDisplayed()))
         }
     }
@@ -52,12 +88,11 @@ class GameViewTest {
             onView(withText("PLAY")).perform(click())
             onView(withContentDescription("Pause")).perform(click())
 
-            // act
+            // act & assert
             onView(withText("MAIN MENU")).perform(click())
             onView(withText("CANCEL")).perform(click())
-
-            // assert
             onView(withText("RESUME")).check(matches(isDisplayed()))
+
             onView(withText("RESUME")).perform(click())
             onView(withContentDescription("Pause")).check(matches(isDisplayed()))
         }

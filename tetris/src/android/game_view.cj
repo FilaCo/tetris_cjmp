@@ -52,6 +52,18 @@ public class GameView <: FrameLayout & Runnable & View_OnClickListener {
         refresh()
     }
 
+    /** Leave system navigation to Android only on the title screen. */
+    public func handleBack(): Bool {
+        match (screen) {
+            case Title => return false
+            case Playing => pauseGame()
+            case PauseMenu => resumeGame()
+            case Result => leave()
+            case Help | Settings | PauseSettings | ConfirmRestart | ConfirmExit => cancelMenu()
+        }
+        return true
+    }
+
     /**
      * Starts a game or requests restart confirmation.
      */
