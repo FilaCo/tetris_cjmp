@@ -4,11 +4,11 @@
 
 A downward drag can appear to stall while [BoardGesture](../tetris/src/common/ui/board_gesture.cj) distinguishes a hard drop from an ordinary descent. While the finger is down, the first soft drop waits for a movement sample past the configured window. The default is 120 ms and the long setting is 200 ms. Releasing early can resolve the gesture sooner. Choose **Settings → Hard Drop Swipe → Off** to remove that wait. This affects both platforms. [Gesture tests](../tetris/src/common/ui/board_gesture_test.cj) cover all three settings.
 
-Android now requests unbuffered delivery at touch down. The painter rebuilds its rounded clip on resize and uses a separate grid paint. This saves two path operations, 28 grid color changes and a color change per additional tile on each board redraw. The view still redraws the HUD and board after a move.
+Android now requests unbuffered delivery at touch down. The painter rebuilds its rounded clip on resize and uses a separate grid paint. This saves two path operations, 28 grid color changes and a color change per additional tile on each board redraw. A move invalidates only the board view, which redraws the entire field. The score and each preview update independently.
 
 ## Emulator measurements on 2026-12-17
 
-The debug APK used the release Cangjie library on a 60 Hz arm64 Medium Phone API 37 emulator. Each run started a new game with the default controls. The baseline was commit `1ccd38a`. One run per configuration gives a diagnostic sample. The sequence of pieces varies.
+These measurements predate the split into separate board and HUD views. The debug APK used the release Cangjie library on a 60 Hz arm64 Medium Phone API 37 emulator. Each run started a new game with the default controls. The baseline was commit `1ccd38a`. One run per configuration gives a diagnostic sample. The sequence of pieces varies.
 
 | Configuration | Frames | Missed deadlines | Slow UI thread | Frame p95 | Median DrawStart to SyncQueued |
 | --- | ---: | ---: | ---: | ---: | ---: |

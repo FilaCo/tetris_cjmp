@@ -1,5 +1,7 @@
 package dev.filaco.tetris
 
+import android.view.View
+import androidx.core.view.descendants
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.Espresso.pressBack
@@ -12,13 +14,48 @@ import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.hamcrest.Matchers.sameInstance
 import org.hamcrest.Matchers.startsWith
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import tetris.GameBoardView
 import tetris.GameView
+import tetris.PiecePreviewView
 
 @RunWith(AndroidJUnit4::class)
 class GameViewTest {
+    @Test
+    fun boardAndPreviewsSurvivePause() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            onView(withText("PLAY")).perform(click())
+            onView(withText("SCORE")).check(matches(isDisplayed()))
+            onView(withText("0")).check(matches(isDisplayed()))
+            onView(withText("NEXT")).check(matches(isDisplayed()))
+            val views = mutableListOf<View>()
+            onView(isAssignableFrom(GameView::class.java)).check { view, error ->
+                if (error != null) throw error
+                val children = (view as GameView).descendants.toList()
+                views.add(children.filterIsInstance<GameBoardView>().single())
+                val previews = children.filterIsInstance<PiecePreviewView>()
+                assertEquals(3, previews.size)
+                previews.forEachIndexed { index, preview ->
+                    val description = preview.contentDescription.toString()
+                    assertTrue(description.matches(Regex("Piece ${index + 1}, [IOTSZJL]")))
+                }
+                views.addAll(previews)
+            }
+
+            pressBack()
+            onView(withText("PAUSED")).check(matches(isDisplayed()))
+            for (view in views) onView(sameInstance(view)).check(matches(isDisplayed()))
+
+            onView(withText("RESUME")).perform(click())
+            for (view in views) onView(sameInstance(view)).check(matches(isDisplayed()))
+        }
+    }
+
     @Test
     fun backPausesAndResumesTheGame() {
         // arrange

@@ -27,6 +27,14 @@ public class GameView <: FrameLayout & Runnable & View_OnClickListener {
         model = GameViewModel(settings: GameSettings(fullCellDrag: full, mode: decodeFlickMode(mode)))
         ui = AndroidControls(ctx)
         painter = GamePainter(ui)
+        menuLayer = FrameLayout(ctx)
+        let pause = ui.button("Ⅱ", color(PEACH), None, ID_PAUSE)
+        pause.setTypeface(Typeface.DEFAULT_BOLD)
+        pause.setContentDescription(caption(PAUSE_LABEL))
+        hud = GameHUD(painter, state, pause, ui)
+        pause.setOnClickListener(this)
+        addView(hud.root, -1, -1)
+        addView(menuLayer, -1, -1)
     }
 
     /**
@@ -75,7 +83,9 @@ public class GameView <: FrameLayout & Runnable & View_OnClickListener {
      */
     public override func onSizeChanged(w: Int32, h: Int32, oldW: Int32, oldH: Int32): Unit {
         super.onSizeChanged(w, h, oldW, oldH)
-        painter.resize(w, h)
+        hud.resize(w, h)
+        let scale = Float64(ui.density)
+        title = TitleLayout(Float64(w) / scale, Float64(h) / scale)
         model.cancelGesture()
         positionControls()
     }
@@ -95,7 +105,7 @@ public class GameView <: FrameLayout & Runnable & View_OnClickListener {
             case phase == MotionEvent.ACTION_DOWN =>
                 // Deliver drag samples without waiting for the next display batch.
                 requestUnbufferedDispatch(e)
-                model.beginGesture(x: x, y: y, time: time, cellSize: painter.layout.board.width / Float64(WIDTH),
+                model.beginGesture(x: x, y: y, time: time, cellSize: hud.layout.board.width / Float64(WIDTH),
                     midX: Float64(getWidth()) / (2.0 * scale))
             case phase == MotionEvent.ACTION_MOVE || phase == MotionEvent.ACTION_UP =>
                 let state = if (phase == MotionEvent.ACTION_UP) { GestureState.End } else { GestureState.Move }
@@ -109,7 +119,7 @@ public class GameView <: FrameLayout & Runnable & View_OnClickListener {
      * Paints the current screen behind the native controls.
      */
     public override func onDraw(target: ?Canvas): Unit {
-        painter.draw(target ?? return, state, model.screen)
+        if (let Title <- model.screen) { painter.drawTitle(target ?? return, title) }
     }
 
     /**
@@ -127,6 +137,9 @@ public class GameView <: FrameLayout & Runnable & View_OnClickListener {
     private let options: SharedPreferences
     private let ui: AndroidControls
     private let menu = AndroidMenu()
+    private let hud: GameHUD
+    private let menuLayer: FrameLayout
+    private var title = TitleLayout(0.0, 0.0)
     private let painter: GamePainter
     private let model: GameViewModel
     private let state = ViewState()
@@ -148,42 +161,35 @@ public class GameView <: FrameLayout & Runnable & View_OnClickListener {
             editor.putLong(JString("flickMode"), encodeFlickMode(model.settings.flickMode))
             editor.apply()
         }
+        if (changes.board) { hud.board.invalidate() }
+        if (changes.hud) { hud.update(state) }
         if (changes.menu || changes.settings) { refresh() }
-        else if (changes.board) { invalidate() }
     }
 
     private func refresh() {
-        if (let Playing <- model.screen) {
-            if (!pauseButtonVisible) {
-                pauseButtonVisible = true
-                removeAllViews()
-                let pause = ui.button("Ⅱ", color(PEACH), this, ID_PAUSE)
-                pause.setTypeface(Typeface.DEFAULT_BOLD)
-                pause.setContentDescription(caption(PAUSE_LABEL))
-                addView(pause, ui.dp(Int32(PAUSE_SIZE)), ui.dp(Int32(PAUSE_SIZE)))
-                positionControls()
-            }
-            invalidate()
-            return
+        menuLayer.removeAllViews()
+        if (let Some(content) <- menuContent(model.screen, model.settings, model.game.score)) {
+            pauseButtonVisible = false
+            hud.root.setVisibility(if (content.overlay) { View.VISIBLE } else { View.GONE })
+            hud.root.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS)
+            hud.pause.setVisibility(View.INVISIBLE)
+            menuLayer.setVisibility(View.VISIBLE)
+            menu.show(menuLayer, ui, this, content)
+            positionControls()
+        } else {
+            pauseButtonVisible = true
+            menuLayer.setVisibility(View.GONE)
+            hud.root.setVisibility(View.VISIBLE)
+            hud.root.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO)
+            hud.pause.setVisibility(View.VISIBLE)
         }
-        pauseButtonVisible = false
-        removeAllViews()
-        menu.show(this, ui, model)
-        positionControls()
         invalidate()
     }
 
     private func positionControls() {
-        let child = getChildAt(0) ?? return;
-        if (pauseButtonVisible) {
-            let pause = painter.layout.pause
-            child.setX(Float32(pause.x) * ui.density)
-            child.setY(Float32(pause.y) * ui.density)
-        } else {
-            let scale = Float64(ui.density)
-            let inset = Int32(ScrollMenuLayout.inset(Float64(getWidth()) / scale) * scale + 0.5)
-            let margin = ui.dp(ScrollMenuLayout.margin)
-            child.setPadding(inset, margin, inset, margin)
-        }
+        let scale = Float64(ui.density)
+        let inset = Int32(ScrollMenuLayout.inset(Float64(getWidth()) / scale) * scale + 0.5)
+        let margin = ui.dp(ScrollMenuLayout.margin)
+        menuLayer.getChildAt(0)?.setPadding(inset, margin, inset, margin)
     }
 }

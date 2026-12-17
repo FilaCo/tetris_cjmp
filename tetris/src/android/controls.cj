@@ -21,7 +21,7 @@ class AndroidControls {
 
     func dp(n: Int32): Int32 { Int32(Float32(n) * density + 0.5) }
 
-    func button(value: String, color: Int32, listener: View_OnClickListener, id: Int32) {
+    func button(value: String, color: Int32, listener: ?View_OnClickListener, id: Int32) {
         let b = Button(context)
         b.setBackground(rounded(color, Int32(BUTTON_RADIUS)))
         b.setTextColor(fieldColor)
@@ -93,7 +93,7 @@ class AndroidControls {
     private let fieldColor = color(FIELD)
     private let metrics: DisplayMetrics
 
-    private func rounded(color: Int32, radius: Int32) {
+    func rounded(color: Int32, radius: Int32) {
         let shape = GradientDrawable()
         shape.setColor(color)
         shape.setCornerRadius(Float32(dp(radius)))

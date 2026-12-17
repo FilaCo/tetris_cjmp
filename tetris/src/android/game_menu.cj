@@ -14,8 +14,7 @@ class AndroidMenu {
         buttons[index].action
     }
 
-    func show(parent: GameView, ui: AndroidControls, model: GameViewModel) {
-        let content = menuContent(model.screen, model.settings, model.game.score) ?? return;
+    func show(parent: FrameLayout, ui: AndroidControls, listener: View_OnClickListener, content: MenuContent) {
         buttons = content.buttons
         let card = ui.menu(parent, content.title, overlay: content.overlay)
         if (content.title.isEmpty()) { ui.logo(card) }
@@ -24,7 +23,7 @@ class AndroidMenu {
         }
         for (i in 0..buttons.size) {
             let item = buttons[i]
-            ui.control(card, item.title, color(item.color), parent, firstId + Int32(i))
+            ui.control(card, item.title, color(item.color), listener, firstId + Int32(i))
         }
     }
 
