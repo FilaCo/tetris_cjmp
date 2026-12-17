@@ -2,23 +2,24 @@ features {user.tetris.apple, os.ios}
 package tetris
 
 import objc.lang.*
+import tetris.ui.*
 import tetris.foundation.*
 
 /**
  * Shared palette for the board, cards and controls.
  */
 class Theme {
-    static let plum = rgb(0x514763)
-    static let field = rgb(0x352F46)
-    static let panel = rgb(0x695D80)
-    static let cream = rgb(0xFFF3DF)
-    static let mint = rgb(0xA8DFC3)
-    static let lilac = rgb(0xC9B6E9)
-    static let peach = rgb(0xF5C98F)
-    static let grid = cream.colorWithAlphaComponent(0.055)
-    static let dim = UIColor.colorWithRedGreenBlueAlpha(0.13, 0.1, 0.2, 0.72)
+    static let plum = rgb(PLUM)
+    static let field = rgb(FIELD)
+    static let panel = rgb(PANEL)
+    static let cream = rgb(CREAM)
+    static let mint = rgb(MINT)
+    static let lilac = rgb(LILAC)
+    static let peach = rgb(PEACH)
+    static let grid = cream.colorWithAlphaComponent(GRID_ALPHA)
+    static let dim = rgb(SHADE).colorWithAlphaComponent(SHADE_ALPHA)
 
-    private static func rgb(hex: Int64) {
+    static func rgb(hex: Int64) {
         UIColor.colorWithRedGreenBlueAlpha(Float64(hex >> 16) / 255.0,
             Float64((hex >> 8) & 255) / 255.0, Float64(hex & 255) / 255.0, 1.0)
     }
@@ -31,7 +32,7 @@ class Theme {
 class GameButton <: UIButton {
     init(title: String, color: UIColor) {
         super(CGRect())
-        style(this, color, 17.0)
+        style(this, color, BUTTON_RADIUS)
         setTitleForState(NSString(title), UIControlStateNormal)
         setTitleColorForState(Theme.field, UIControlStateNormal)
         titleLabel?.font = gameFont(21.0)

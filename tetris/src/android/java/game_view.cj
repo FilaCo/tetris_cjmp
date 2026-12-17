@@ -5,16 +5,7 @@ import tetris.game.*
 import tetris.ui.*
 import java.lang.*
 
-private const ID_PLAY = 1i32
-private const ID_HELP = 2i32
-private const ID_SETTINGS = 3i32
-private const ID_BACK = 4i32
-private const ID_DRAG = 5i32
-private const ID_SWIPE = 6i32
-private const ID_RESUME = 7i32
-private const ID_LEAVE = 8i32
-private const ID_PAUSE = 9i32
-
+private const ID_PAUSE = 1i32
 private const NANOS_PER_MILLISECOND = 1_000_000
 
 /**
@@ -24,6 +15,7 @@ private const NANOS_PER_MILLISECOND = 1_000_000
 public class GameView <: FrameLayout & Runnable & View_OnClickListener {
     private let options: SharedPreferences
     private let ui: AndroidControls
+    private let menu = AndroidMenu()
     private let painter: GamePainter
     private let model: GameViewModel
     private var pauseButtonVisible = false
@@ -41,7 +33,7 @@ public class GameView <: FrameLayout & Runnable & View_OnClickListener {
 
     public override func onAttachedToWindow(): Unit {
         super.onAttachedToWindow()
-        setBackgroundColor(PLUM)
+        setBackgroundColor(color(PLUM))
         setWillNotDraw(false)
         refresh()
     }
@@ -101,7 +93,7 @@ public class GameView <: FrameLayout & Runnable & View_OnClickListener {
         let time = Float64(e.getEventTime()) / 1000.0
         match {
             case phase == MotionEvent.ACTION_DOWN =>
-                model.beginGesture(x: x, y: y, time: time, cellSize: Float64(painter.fieldWidth) / (Float64(WIDTH) * scale),
+                model.beginGesture(x: x, y: y, time: time, cellSize: painter.layout.board.width / Float64(WIDTH),
                     midX: Float64(getWidth()) / (2.0 * scale))
             case phase == MotionEvent.ACTION_MOVE || phase == MotionEvent.ACTION_UP =>
                 let state = if (phase == MotionEvent.ACTION_UP) { GestureState.End } else { GestureState.Move }
@@ -128,10 +120,10 @@ public class GameView <: FrameLayout & Runnable & View_OnClickListener {
             if (!pauseButtonVisible) {
                 pauseButtonVisible = true
                 removeAllViews()
-                let pause = ui.button("Ⅱ", PEACH, this, ID_PAUSE)
+                let pause = ui.button("Ⅱ", color(PEACH), this, ID_PAUSE)
                 pause.setTypeface(Typeface.DEFAULT_BOLD)
-                pause.setContentDescription(caption("Pause"))
-                addView(pause, ui.dp(48), ui.dp(48))
+                pause.setContentDescription(caption(PAUSE_LABEL))
+                addView(pause, ui.dp(Int32(PAUSE_SIZE)), ui.dp(Int32(PAUSE_SIZE)))
                 positionControls()
             }
             invalidate()
@@ -139,7 +131,7 @@ public class GameView <: FrameLayout & Runnable & View_OnClickListener {
         }
         pauseButtonVisible = false
         removeAllViews()
-        showMenu()
+        menu.show(this, ui, model)
         positionControls()
         invalidate()
     }
@@ -147,9 +139,9 @@ public class GameView <: FrameLayout & Runnable & View_OnClickListener {
     private func positionControls() {
         let child = getChildAt(0) ?? return;
         if (pauseButtonVisible) {
-            let span = max(painter.fieldWidth, min(ui.dp(320), getWidth() - ui.dp(32)))
-            child.setX(Float32(getWidth() + span) / 2.0 - Float32(ui.dp(48)))
-            child.setY(Float32(painter.top - ui.dp(62)))
+            let pause = painter.layout.pause
+            child.setX(Float32(pause.x) * ui.density)
+            child.setY(Float32(pause.y) * ui.density)
         } else {
             let inset = max(ui.dp(16), (getWidth() - ui.dp(344)) / 2)
             child.setPadding(inset, ui.dp(16), inset, ui.dp(16))
@@ -158,81 +150,10 @@ public class GameView <: FrameLayout & Runnable & View_OnClickListener {
 
     public override func onClick(view: ?View): Unit {
         let id = (view ?? return).getId()
-        let action: MenuAction = match {
-            case id == ID_PLAY => PlayGame
-            case id == ID_HELP => OpenHelp
-            case id == ID_SETTINGS => OpenSettings
-            case id == ID_BACK => GoBack
-            case id == ID_DRAG => ToggleDrag
-            case id == ID_SWIPE => CycleFlick
-            case id == ID_RESUME => ResumeGame
-            case id == ID_LEAVE => LeaveGame
-            case id == ID_PAUSE => PauseGame
-            case _ => return
+        if (id == ID_PAUSE) {
+            render(model.send(PauseGame))
+        } else if (let Some(action) <- menu.action(id)) {
+            render(model.send(action))
         }
-        render(model.send(action))
-    }
-
-    private func showMenu() {
-        let screen = model.screen
-        let settings = model.settings
-        match (screen) {
-            case Title =>
-                let card = ui.menu(this, "", false)
-                ui.logo(card)
-                ui.control(card, "PLAY", MINT, this, ID_PLAY)
-                ui.control(card, "HOW TO PLAY", LILAC, this, ID_HELP)
-                ui.control(card, "SETTINGS", PEACH, this, ID_SETTINGS)
-            case Help =>
-                let card = ui.menu(this, "HOW TO PLAY", false)
-                let hint = if (settings.flickMode.millis > 0) { "\n\nSwipe down for an instant drop." } else { "" }
-                ui.label(card, "Tap the left or right half of the screen to rotate in that direction.\n\n" +
-                    "Drag sideways to move.\nDrag down to lower the piece." + hint, 17)
-                ui.control(card, "GOT IT", MINT, this, ID_BACK)
-            case Settings | PauseSettings =>
-                let overlay = if (let PauseSettings <- screen) { true } else { false }
-                let card = ui.menu(this, "SETTINGS", overlay)
-                let drag = if (settings.fullCell) { "FULL CELL" } else { "HALF CELL" }
-                let millis = settings.flickMode.millis
-                let swipe = if (millis == 0) { "OFF" } else { "${millis} MS" }
-                ui.control(card, "DRAG  " + drag, PEACH, this, ID_DRAG)
-                ui.control(card, "HARD DROP SWIPE  " + swipe, LILAC, this, ID_SWIPE)
-                ui.control(card, "BACK", MINT, this, ID_BACK)
-            case PauseMenu =>
-                let card = ui.menu(this, "PAUSED", true)
-                ui.control(card, "RESUME", MINT, this, ID_RESUME)
-                ui.control(card, "RESTART", PEACH, this, ID_PLAY)
-                ui.control(card, "SETTINGS", LILAC, this, ID_SETTINGS)
-                ui.control(card, "MAIN MENU", LILAC, this, ID_LEAVE)
-            case Result =>
-                let card = ui.menu(this, "GAME OVER", true)
-                ui.label(card, "SCORE ${model.game.score}", 22)
-                ui.control(card, "PLAY AGAIN", PEACH, this, ID_PLAY)
-                ui.control(card, "MAIN MENU", LILAC, this, ID_LEAVE)
-            case ConfirmRestart | ConfirmExit =>
-                let restart = if (let ConfirmRestart <- screen) { true } else { false }
-                let card = ui.menu(this, if (restart) { "RESTART?" } else { "QUIT GAME?" }, true)
-                ui.label(card, "Your current game will be lost.", 17)
-                if (restart) {
-                    ui.control(card, "RESTART", PEACH, this, ID_PLAY)
-                } else {
-                    ui.control(card, "QUIT", PEACH, this, ID_LEAVE)
-                }
-                ui.control(card, "CANCEL", MINT, this, ID_BACK)
-            case Playing => ()
-        }
-    }
-}
-
-const func tileIndex(kind: CellKind) {
-    match (kind) {
-        case I => 0
-        case O => 1
-        case T => 2
-        case S => 3
-        case Z => 4
-        case J => 5
-        case L => 6
-        case Empty => -1
     }
 }

@@ -37,27 +37,22 @@ public class TetrisUIView <: UIView {
      */
     public override func didMoveToWindow(): Unit {
         super.didMoveToWindow()
-        if (window.isNone()) {
-            hud.board.send(PauseGame)
-            hud.board.changed = None
-            for (control in [hud.pause, menu.play, menu.help, menu.back, menu.resume, menu.again, menu.home,
-                menu.settings, menu.pauseSettings, menu.drag, menu.hardDropSwipe]) {
-                control.unbind()
-            }
-            return
-        }
-        hud.board.changed = { update: ViewUpdate => render(update) }
-        hud.pause.bind { => hud.board.send(PauseGame) }
-        menu.play.bind { => hud.board.send(PlayGame) }
-        menu.help.bind { => hud.board.send(OpenHelp) }
-        menu.settings.bind { => hud.board.send(OpenSettings) }
-        menu.pauseSettings.bind { => hud.board.send(OpenSettings) }
-        menu.drag.bind { => hud.board.send(ToggleDrag) }
-        menu.hardDropSwipe.bind { => hud.board.send(CycleFlick) }
-        menu.back.bind { => hud.board.send(GoBack) }
-        menu.resume.bind { => hud.board.send(ResumeGame) }
-        menu.again.bind { => hud.board.send(PlayGame) }
-        menu.home.bind { => hud.board.send(LeaveGame) }
+        send(PauseGame)
+        hud.pause.unbind()
+        menu.unbind()
+        let center = NSNotificationCenter.defaultCenter
+        if (let Some(token) <- deactivation) { center.removeObserver(token) }
+        deactivation = None
+        observerKeepAlive = None
+
+        if (window.isNone()) { return }
+        hud.pause.bind { => send(PauseGame) }
+        showMenu()
+        let scene = window.flatMap { w => w.windowScene } ?? return;
+        let block = ObjCBlock({ _: NSNotification => send(PauseGame) })
+        observerKeepAlive = block
+        deactivation = center.addObserverForNameObjectQueueUsingBlock(
+            NSString("UISceneWillDeactivateNotification"), scene, None, block)
     }
 
     /**
@@ -121,7 +116,15 @@ public class TetrisUIView <: UIView {
         model.cancelGesture()
     }
 
-    private prop model: GameViewModel { get() { hud.board.model } }
+    private let model = GameViewModel(settings: loadControls())
+    private var timer: ?NSTimer = None
+    private var deactivation: ?ObjCId = None
+
+    /**
+     * Keep Cangjie wrappers alive while UIKit holds their copies (docs/sdk-issues.md).
+     */
+    private var observerKeepAlive: ?ObjCBlock<(NSNotification) -> Unit> = None
+    private var timerKeepAlive: ?ObjCBlock<(NSTimer) -> Unit> = None
 
     private TetrisUIView(frame: CGRect, private let hud!: GameHUD, private let menu!: GameMenu) {
         super(frame)
@@ -138,42 +141,68 @@ public class TetrisUIView <: UIView {
     private func updateGesture(touches: NSSet, state: GestureState) {
         let touch = firstTouch(touches) ?? return
         let point = touch.locationInView(this)
-        hud.board.render(model.updateGesture(state, x: point.x, y: point.y, time: touch.timestamp))
+        render(model.updateGesture(state, x: point.x, y: point.y, time: touch.timestamp))
     }
 
-    private func render(update: ViewUpdate) {
-        let settings = model.settings
-        if (let SettingsChanged <- update) {
-            let defaults = NSUserDefaults.standardUserDefaults
-            defaults.setBoolForKey(settings.fullCell, dragKey)
-            defaults.setIntegerForKey(encodeFlickMode(settings.flickMode), flickKey)
-            menu.updateSettings(settings)
-            return
+    private func send(action: MenuAction): Unit {
+        if (let ResumeGame <- action) {
+            let scene = window.flatMap { w => w.windowScene } ?? return;
+            if (scene.activationState != UISceneActivationStateForegroundActive) { return }
         }
-        if (let SessionChanged <- update) {
-            hud.update(model.game)
-            if (let Playing <- model.screen && menu.hidden) { return }
-        }
+        render(model.send(action))
+    }
 
-        let destination = model.screen
-        setNeedsLayout()
-        hud.hidden = match (destination) {
-            case Title | Help | Settings => true
-            case _ => false
+    private func scheduleStep(): Unit {
+        timer?.invalidate()
+        timer = None
+        timerKeepAlive = None
+        if (let Some(remaining) <- model.game.nextStep) {
+            let seconds = Float64(remaining.toNanoseconds()) / 1.0e9
+            let block = ObjCBlock({ _: NSTimer => render(model.tick()) })
+            timerKeepAlive = block
+            timer = NSTimer.scheduledTimerWithTimeIntervalRepeatsBlock(seconds, false, block)
         }
-        match (destination) {
-            case Playing =>
-                menu.hidden = true
+    }
+
+    private func render(update: ViewUpdate): Unit {
+        match (update) {
+            case Unchanged => return
+            case BoardOnly =>
+                hud.board.refreshBoard(model.game)
                 return
-            case Title => menu.showTitle()
-            case Help => menu.showHelp(settings)
-            case Settings | PauseSettings => menu.showSettings(settings)
-            case PauseMenu => menu.showPause()
-            case Result => menu.showResult(model.game.score)
-            case ConfirmRestart => menu.showConfirmation(restart: true)
-            case ConfirmExit => menu.showConfirmation(restart: false)
+            case TimerOnly =>
+                scheduleStep()
+                return
+            case SettingsChanged =>
+                let settings = model.settings
+                let defaults = NSUserDefaults.standardUserDefaults
+                defaults.setBoolForKey(settings.fullCell, dragKey)
+                defaults.setIntegerForKey(encodeFlickMode(settings.flickMode), flickKey)
+                if (let Some(content) <- menuContent(model.screen, settings, model.game.score)) {
+                    menu.updateLabels(content)
+                }
+                return
+            case SessionChanged =>
+                scheduleStep()
+                hud.board.refreshBoard(model.game)
+                hud.update(model.game)
+                if (let Playing <- model.screen && menu.hidden) { return }
+            case MenuChanged => ()
         }
-        menu.alpha = 0.0
-        UIView.animateWithDurationAnimations(0.16, ObjCBlock({ => menu.alpha = 1.0 }))
+        showMenu()
+    }
+
+    private func showMenu(): Unit {
+        setNeedsLayout()
+        if (let Some(content) <- menuContent(model.screen, model.settings, model.game.score)) {
+            hud.hidden = !content.overlay
+            menu.show(content) { action => send(action) }
+            menu.alpha = 0.0
+            UIView.animateWithDurationAnimations(0.16, ObjCBlock({ => menu.alpha = 1.0 }))
+        } else {
+            hud.hidden = false
+            menu.hidden = true
+            menu.unbind()
+        }
     }
 }

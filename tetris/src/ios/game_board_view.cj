@@ -4,12 +4,10 @@ package tetris
 import tetris.game.*
 import tetris.ui.*
 import objc.lang.*
-import tetris.foundation.{NSTimer, NSNotificationCenter, NSNotification, NSString,
-    UISceneActivationStateForegroundActive}
 import tetris.foundation.{UIView, CGRect}
 
 /**
- * Displays a game session and applies gestures from the play screen.
+ * Draws the latest snapshot and invalidates only changed regions.
  */
 @ObjC
 class GameBoardView <: UIView {
@@ -27,34 +25,13 @@ class GameBoardView <: UIView {
     public init(frame: CGRect) {
         this(
             frame,
-            GameViewModel(settings: loadControls()),
             boardBuf: Array(HEIGHT, repeat: 0),
             nextBuf: Array(HEIGHT, repeat: 0),
             highlighted: 0,
             skyline: 0,
-            timer: None,
-            deactivation: None,
             lastWidth: 0.0,
             lastHeight: 0.0
         )
-    }
-
-    /**
-     * Follow the scene hosting this view, including moves between windows.
-     */
-    public override func didMoveToWindow(): Unit {
-        super.didMoveToWindow()
-        send(PauseGame)
-        let center = NSNotificationCenter.defaultCenter
-        if (let Some(token) <- deactivation) { center.removeObserver(token) }
-        deactivation = None
-        observerKeepAlive = None
-
-        let scene = window.flatMap { w => w.windowScene } ?? return;
-        let block = ObjCBlock({ _: NSNotification => send(PauseGame) })
-        observerKeepAlive = block
-        deactivation = center.addObserverForNameObjectQueueUsingBlock(
-            NSString("UISceneWillDeactivateNotification"), scene, None, block)
     }
 
     /**
@@ -77,49 +54,13 @@ class GameBoardView <: UIView {
         paintBoard(boardLayout(bounds), rect, boardBuf, highlighted, skyline)
     }
 
-    var changed: ?(ViewUpdate) -> Unit = None
-
-    func send(action: MenuAction) {
-        if (let ResumeGame <- action) {
-            let scene = window.flatMap { w => w.windowScene } ?? return;
-            if (scene.activationState != UISceneActivationStateForegroundActive) { return }
-        }
-        render(model.send(action))
-    }
-
-    func render(update: ViewUpdate) {
-        match (update) {
-            case Unchanged => return
-            case BoardOnly =>
-                refreshBoard()
-                return
-            case TimerOnly =>
-                scheduleStep()
-                return
-            case SessionChanged =>
-                scheduleStep()
-                refreshBoard()
-            case MenuChanged | SettingsChanged => ()
-        }
-        if (let Some(notify) <- changed) { notify(update) }
-    }
-
-    /**
-     * Keep Cangjie wrappers alive while UIKit holds their copies (docs/sdk-issues.md).
-     */
-    private var observerKeepAlive: ?ObjCBlock<(NSNotification) -> Unit> = None
-    private var timerKeepAlive: ?ObjCBlock<(NSTimer) -> Unit> = None
-
     private GameBoardView(
         frame: CGRect,
-        let model: GameViewModel,
         private var boardBuf!: Array<UInt32>,
         private var nextBuf!: Array<UInt32>,
         private var highlighted!: UInt32,
         private var skyline!: UInt32,
 
-        private var timer!: ?NSTimer,
-        private var deactivation!: ?ObjCId,
         private var lastWidth!: Float64,
         private var lastHeight!: Float64
     ) {
@@ -128,21 +69,8 @@ class GameBoardView <: UIView {
         backgroundColor = Theme.field
     }
 
-    private func scheduleStep(): Unit {
-        timer?.invalidate()
-        timer = None
-        timerKeepAlive = None
-        if (let Some(remaining) <- model.game.nextStep) {
-            let seconds = Float64(remaining.toNanoseconds()) / 1.0e9
-            let block = ObjCBlock({ _: NSTimer => render(model.tick()) })
-            timerKeepAlive = block
-            timer = NSTimer.scheduledTimerWithTimeIntervalRepeatsBlock(seconds, false, block)
-        }
-    }
-
-    private func refreshBoard() {
+    func refreshBoard(session: GameSession) {
         let layout = boardLayout(bounds)
-        let session = model.game
         session.snapshot(nextBuf)
         let nextHighlight = session.clearingRows
 

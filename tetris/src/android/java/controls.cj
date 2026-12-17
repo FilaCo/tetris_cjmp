@@ -14,16 +14,12 @@ private func argb(bits: Int64): Int32 {
     Int32(if (bits > 0x7fffffff) { bits - 0x100000000 } else { bits })
 }
 
-let PLUM = argb(0xff514763)
-let FIELD = argb(0xff352f46)
-let PANEL = argb(0xff695d80)
-let CREAM = argb(0xfffff3df)
-let MINT = argb(0xffa8dfc3)
-let LILAC = argb(0xffc9b6e9)
-let PEACH = argb(0xfff5c98f)
-let SHADE = argb(0xb8211a33)
+func color(rgb: Int64, alpha!: Float64 = 1.0) {
+    argb((Int64(alpha * 255.0 + 0.5) << 24) | rgb)
+}
 
 class AndroidControls {
+    private let fieldColor = color(FIELD)
     let context: Context
     let density: Float32
     let font: ?Typeface
@@ -47,8 +43,8 @@ class AndroidControls {
 
     func button(value: String, color: Int32, listener: View_OnClickListener, id: Int32) {
         let b = Button(context)
-        b.setBackground(rounded(color, 16))
-        b.setTextColor(FIELD)
+        b.setBackground(rounded(color, Int32(BUTTON_RADIUS)))
+        b.setTextColor(fieldColor)
         b.setTypeface(font)
         b.setTextSize(20.0)
         b.setText(caption(value))
@@ -69,7 +65,7 @@ class AndroidControls {
         let v = TextView(context)
         v.setText(caption(value))
         v.setTextSize(Float32(size))
-        v.setTextColor(CREAM)
+        v.setTextColor(color(CREAM))
         v.setTypeface(if (size == 17) { Typeface.DEFAULT } else { font })
         v.setGravity(Gravity.CENTER)
         v.setPadding(dp(8), dp(8), dp(8), dp(8))
@@ -79,14 +75,14 @@ class AndroidControls {
     func menu(parent: FrameLayout, heading: String, overlay: Bool) {
         let scroll = ScrollView(context)
         scroll.setFillViewport(true)
-        if (!heading.isEmpty()) { scroll.setBackgroundColor(SHADE) }
+        if (!heading.isEmpty()) { scroll.setBackgroundColor(color(SHADE, alpha: SHADE_ALPHA)) }
         parent.addView(scroll, -1, -1)
         let center = FrameLayout(context)
         scroll.addView(center, -1, -2)
         let card = LinearLayout(context)
         card.setOrientation(LinearLayout.VERTICAL)
         if (overlay) {
-            card.setBackground(rounded(PANEL, 24))
+            card.setBackground(rounded(color(PANEL), 24))
             card.setElevation(Float32(dp(5)))
         }
         card.setPadding(dp(20), dp(24), dp(20), dp(28))
@@ -103,15 +99,13 @@ class AndroidControls {
         title.setContentDescription(caption("Tetris"))
         title.setPadding(0, 0, 0, dp(52))
         card.addView(title)
-        let colors = [PEACH, MINT, LILAC]
-        let letters = ["T", "E", "T", "R", "I", "S"]
-        for (i in 0..letters.size) {
+        for ((char, rgb) in LOGO) {
             let letter = TextView(context)
             letter.setTypeface(font)
             letter.setTextSize(0, min(Float32(dp(74)), Float32(metrics.widthPixels) / 5.2))
             letter.setShadowLayer(Float32(dp(1)), 0.0, Float32(dp(4)), 0x42000000)
-            letter.setTextColor(colors[i % 3])
-            letter.setText(caption(letters[i]))
+            letter.setTextColor(color(rgb))
+            letter.setText(caption(char))
             title.addView(letter)
         }
     }

@@ -36,3 +36,12 @@ public func previewCenter(offsets: Array<Int64>): (Float64, Float64) {
     }
     (Float64(left + right + 1) / 2.0, Float64(top + bottom + 1) / 2.0)
 }
+
+/**
+ * Tile in a square preview, centred on the occupied bounds.
+ */
+protected func previewTile(area: BoardRect, offset: Int64, center: (Float64, Float64)) {
+    let cell = area.width / 5.0
+    BoardRect(area.x + area.width / 2.0 + (Float64(offset % 4) - center[0]) * cell,
+        area.y + area.height / 2.0 + (Float64(offset / 4) - center[1]) * cell, cell, cell)
+}
