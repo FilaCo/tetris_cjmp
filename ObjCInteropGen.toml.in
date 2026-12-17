@@ -15,7 +15,7 @@ paths = [
     "@SDK@/System/Library/Frameworks/UIKit.framework/Headers/UIKit.h"
 ]
 [[packages]]
-package-name = "tetris_ios.foundation"
+package-name = "tetris.foundation"
 output-path = "@OUTPUT_PATH@"
 
 [packages.filters]

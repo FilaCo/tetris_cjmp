@@ -1,6 +1,6 @@
 # Gameplay roadmap
 
-Work through the numbered milestones in priority order. Keep rules and scoring in [tetris](../tetris/src/) and gestures, drawing and audio in the platform bindings. The UI tasks below apply to [iOS](../tetris_ios/src/), the current playable client.
+Work through the numbered milestones in priority order. Keep rules, scoring, gestures and shared drawing in [common](../tetris/src/common/). The UI tasks below apply to [iOS](../tetris/src/ios/), the current playable client.
 
 Use the [2009 Tetris Design Guideline](https://studylib.net/doc/28100586/2009-tetris-design-guideline) as the baseline. The [Hard Drop overview](https://harddrop.com/wiki/Tetris_Guideline) and [scoring tables](https://harddrop.com/wiki/Scoring) describe variations across releases. The mode and bonus choices below are project goals.
 

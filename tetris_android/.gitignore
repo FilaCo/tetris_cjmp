@@ -1,6 +1,0 @@
-# cjpm
-/build-script-cache
-/target
-
-# Android bindings
-src/bindings

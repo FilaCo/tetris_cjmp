@@ -6,7 +6,7 @@
 
 ## Tetromino orientations
 
-**Tis** (BSD-3-Clause) encodes each tetromino orientation as a bitmask. Its author stores the masks in a base64 string to keep the JavaScript distribution small. Our core packs the piece kind and rotation into a byte, then indexes a shared array to select a 4×4 mask represented by a `UInt16`. Collision checks and board snapshots both use that mask. [Tis implementation notes](https://github.com/ttencate/tis#game-data) · [Tis source](https://github.com/ttencate/tis/blob/master/tis.js) · [Our core](../tetris/src/piece.cj)
+**Tis** (BSD-3-Clause) encodes each tetromino orientation as a bitmask. Its author stores the masks in a base64 string to keep the JavaScript distribution small. Our core packs the piece kind and rotation into a byte, then indexes a shared array to select a 4×4 mask represented by a `UInt16`. Collision checks and board snapshots both use that mask. [Tis implementation notes](https://github.com/ttencate/tis#game-data) · [Tis source](https://github.com/ttencate/tis/blob/master/tis.js) · [Our core](../tetris/src/common/game/piece.cj)
 
 **Adam Rogoyski’s Tetris implementations** store four block coordinates and an orientation for each piece. A table gives the coordinate changes for the next rotation. ADR 0004 compares the cost of looking up orientation masks in Cangjie. [Mask decision and measurements](adr/0004-tetromino-masks.md) [Rotation design](https://github.com/adamrogoyski/tetris#rotating-a-piece)
 

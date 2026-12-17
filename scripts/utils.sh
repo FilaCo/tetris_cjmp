@@ -5,9 +5,6 @@
 WORKSPACE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CANGJIE_HOME=${CANGJIE_HOME:?set CANGJIE_HOME to the mobile SDK}
 
-# cjpm doesn't tell a build script the profile.
-BUILD_PROFILES=(debug release)
-
 die() {
     printf '%s\n' "$*" >&2
     exit 1
@@ -35,8 +32,6 @@ cjmods_for() {
 
 # Apple
 
-IOS_MIN_VERSION="${TETRIS_IOS_MIN_VERSION:?set TETRIS_IOS_MIN_VERSION to the iOS min version}"
-
 sdk_for() {
     case "$1" in
         *-ios)       echo iphoneos ;;
@@ -46,6 +41,7 @@ sdk_for() {
 }
 
 clang_target_triple_for() {
+    local IOS_MIN_VERSION="${TETRIS_IOS_MIN_VERSION:?set TETRIS_IOS_MIN_VERSION to the iOS min version}"
     case "$1" in
         aarch64-apple-ios)           echo "arm64-apple-ios$IOS_MIN_VERSION" ;;
         aarch64-apple-ios-simulator) echo "arm64-apple-ios$IOS_MIN_VERSION-simulator" ;;

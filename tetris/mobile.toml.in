@@ -1,0 +1,9 @@
+
+[package.package-configuration.tetris]
+compile-option = "@OPTIONS@"
+
+[profile.build.combined]
+tetris = "@FORMAT@"
+
+[target.@TARGET@.bin-dependencies]
+path-option = ["../target/@FFI@"]

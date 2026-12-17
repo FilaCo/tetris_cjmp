@@ -1,5 +1,5 @@
 [workspace]
-members = ["tetris", "tetris_android", "tetris_ios"]
+members = ["tetris"]
 build-members = []
 test-members = []
 compile-option = "-Woff unused"
@@ -10,6 +10,33 @@ script-dir = ""
 
 [dependencies]
 
+[profile]
+experimental = true
+
+# Mock instrumentation creates duplicate export IDs across source sets.
+[profile.test.build]
+mock = "off"
+
 [profile.bench.build]
-# Compile the shared test sources while keeping mock instrumentation out of benchmarks.
-mock = "runtime-error"
+mock = "off"
+
+[profile.build.lto]
+level = "full"
+keep-pkg-visibility = ["tetris"]
+
+[target.aarch64-apple-ios.release]
+override-compile-option = "-O2 -s --fast-math --int-overflow wrapping"
+
+[target.aarch64-apple-ios-simulator.release]
+override-compile-option = "-O2 -s --fast-math --int-overflow wrapping"
+
+[target.aarch64-linux-android24.release]
+override-compile-option = "-O2 -s --fast-math --int-overflow wrapping"
+link-option = "--gc-sections --pack-dyn-relocs=android"
+
+# CJPM links each host test with its own package and omits the imported archives.
+[target.aarch64-apple-darwin]
+link-option = "-ltetris.ui -ltetris.game"
+
+[target.aarch64-apple-darwin.release]
+compile-option = "-O2"

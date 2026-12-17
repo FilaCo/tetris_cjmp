@@ -31,18 +31,18 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		121F3E28F2FC00A4E2811255 /* TetrisUIView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = TetrisUIView.h; path = ../tetris_ios/target/generated/TetrisUIView.h; sourceTree = SOURCE_ROOT; };
+		121F3E28F2FC00A4E2811255 /* TetrisUIView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = TetrisUIView.h; path = ../tetris/target/generated/TetrisUIView.h; sourceTree = SOURCE_ROOT; };
 		141F4B7530C97D6F0098564D /* TetrisKit.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = TetrisKit.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		14C3198130C963940009C07F /* tetris.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = tetris.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9A311D9139BAF8A6FF54228D /* libc++.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = "libc++.tbd"; path = "usr/lib/libc++.tbd"; sourceTree = SDKROOT; };
-		A03E2DEC374785FC2D724A1F /* GameButton.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = GameButton.m; path = ../tetris_ios/target/generated/GameButton.m; sourceTree = SOURCE_ROOT; };
-		A13E2DEC374785FC2D724A1F /* PiecePreview.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = PiecePreview.m; path = ../tetris_ios/target/generated/PiecePreview.m; sourceTree = SOURCE_ROOT; };
-		A23E2DEC374785FC2D724A1F /* GameHUD.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = GameHUD.m; path = ../tetris_ios/target/generated/GameHUD.m; sourceTree = SOURCE_ROOT; };
-		A33E2DEC374785FC2D724A1F /* GameMenu.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = GameMenu.m; path = ../tetris_ios/target/generated/GameMenu.m; sourceTree = SOURCE_ROOT; };
-		A43E2DEC374785FC2D724A1F /* GameLogo.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = GameLogo.m; path = ../tetris_ios/target/generated/GameLogo.m; sourceTree = SOURCE_ROOT; };
-		A53E2DEC374785FC2D724A1F /* TitleBackdrop.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = TitleBackdrop.m; path = ../tetris_ios/target/generated/TitleBackdrop.m; sourceTree = SOURCE_ROOT; };
-		D73E2DEC374785FC2D724A1F /* TetrisUIView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = TetrisUIView.m; path = ../tetris_ios/target/generated/TetrisUIView.m; sourceTree = SOURCE_ROOT; };
-		F73E2DEC374785FC2D724A1F /* GameBoardView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = GameBoardView.m; path = ../tetris_ios/target/generated/GameBoardView.m; sourceTree = SOURCE_ROOT; };
+		A03E2DEC374785FC2D724A1F /* GameButton.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = GameButton.m; path = ../tetris/target/generated/GameButton.m; sourceTree = SOURCE_ROOT; };
+		A13E2DEC374785FC2D724A1F /* PiecePreview.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = PiecePreview.m; path = ../tetris/target/generated/PiecePreview.m; sourceTree = SOURCE_ROOT; };
+		A23E2DEC374785FC2D724A1F /* GameHUD.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = GameHUD.m; path = ../tetris/target/generated/GameHUD.m; sourceTree = SOURCE_ROOT; };
+		A33E2DEC374785FC2D724A1F /* GameMenu.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = GameMenu.m; path = ../tetris/target/generated/GameMenu.m; sourceTree = SOURCE_ROOT; };
+		A43E2DEC374785FC2D724A1F /* GameLogo.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = GameLogo.m; path = ../tetris/target/generated/GameLogo.m; sourceTree = SOURCE_ROOT; };
+		A53E2DEC374785FC2D724A1F /* TitleBackdrop.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = TitleBackdrop.m; path = ../tetris/target/generated/TitleBackdrop.m; sourceTree = SOURCE_ROOT; };
+		D73E2DEC374785FC2D724A1F /* TetrisUIView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = TetrisUIView.m; path = ../tetris/target/generated/TetrisUIView.m; sourceTree = SOURCE_ROOT; };
+		F73E2DEC374785FC2D724A1F /* GameBoardView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = GameBoardView.m; path = ../tetris/target/generated/GameBoardView.m; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -268,7 +268,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "exec /bin/bash \"$SRCROOT/../tetris_ios/scripts/xcode-build.sh\"\n";
+			shellScript = "exec /bin/bash \"$SRCROOT/../tetris/scripts/xcode-build.sh\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -411,10 +411,10 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TETRIS_CJ_ARTIFACT = "$(SRCROOT)/../tetris_ios/target/$(TETRIS_CJ_TARGET)/release/libtetris_ios_bundled.a";
+				TETRIS_CJ_ARTIFACT = "$(SRCROOT)/../tetris/target/$(TETRIS_CJ_TARGET)/release/libtetris_bundled.a";
 				TETRIS_CJ_TARGET = "aarch64-apple-ios";
 				"TETRIS_CJ_TARGET[sdk=iphonesimulator*]" = "aarch64-apple-ios-simulator";
-				TETRIS_OBJC_INTEROP_OUTPUT_DIR = "$(SRCROOT)/../tetris_ios/target/generated";
+				TETRIS_OBJC_INTEROP_OUTPUT_DIR = "$(SRCROOT)/../tetris/target/generated";
 				VERSIONING_SYSTEM = "apple-generic";
 				VERSION_INFO_PREFIX = "";
 			};
@@ -501,10 +501,10 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TETRIS_CJ_ARTIFACT = "$(SRCROOT)/../tetris_ios/target/$(TETRIS_CJ_TARGET)/release/libtetris_ios_bundled.a";
+				TETRIS_CJ_ARTIFACT = "$(SRCROOT)/../tetris/target/$(TETRIS_CJ_TARGET)/release/libtetris_bundled.a";
 				TETRIS_CJ_TARGET = "aarch64-apple-ios";
 				"TETRIS_CJ_TARGET[sdk=iphonesimulator*]" = "aarch64-apple-ios-simulator";
-				TETRIS_OBJC_INTEROP_OUTPUT_DIR = "$(SRCROOT)/../tetris_ios/target/generated";
+				TETRIS_OBJC_INTEROP_OUTPUT_DIR = "$(SRCROOT)/../tetris/target/generated";
 				VERSIONING_SYSTEM = "apple-generic";
 				VERSION_INFO_PREFIX = "";
 			};

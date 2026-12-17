@@ -1,2 +1,5 @@
-# cjpm
 /target
+/build-script-cache
+/cjpm.toml
+/src/ios/foundation/
+/src/android/ui/generated_*.cj

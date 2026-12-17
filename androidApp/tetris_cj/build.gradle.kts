@@ -18,11 +18,16 @@ android {
     ndkVersion = libs.versions.ndk.get()
 }
 
-val cangjieHomeProvider = providers.environmentVariable("CANGJIE_HOME").orElse(providers.gradleProperty("cangjieHome"))
+val cangjieHomeProvider = providers.gradleProperty("cangjieHome")
+    .orElse(providers.environmentVariable("CANGJIE_ANDROID_HOME"))
+    .orElse(providers.environmentVariable("CANGJIE_HOME").filter { File(it, "lib/library-loader.jar").isFile })
+    .orElse(providers.systemProperty("user.home").map { "$it/.cangjie_android" })
 
 abstract class BuildCangjie: Exec() {
     @get:OutputDirectory
-    abstract  val generatedJava: DirectoryProperty
+    abstract val generatedAssets: DirectoryProperty
+    @get:OutputDirectory
+    abstract val generatedJava: DirectoryProperty
     @get:Input
     abstract val llvmNdkPath: Property<String>
     @get:Input
@@ -42,7 +47,8 @@ abstract class BuildCangjie: Exec() {
         environment("TETRIS_JAVA_INTEROP_OUTPUT_DIR", dir.absolutePath)
         environment(
             "PATH",
-            listOf(inheritedPath, llvmNdk.resolve("bin").absolutePath)
+            listOf(File(cangjieHome.get(), "bin").absolutePath, File(System.getProperty("java.home"), "bin").absolutePath,
+                llvmNdk.resolve("bin").absolutePath, inheritedPath)
                 .filter { it.isNotEmpty() }
                 .joinToString(File.pathSeparator),
         )
@@ -51,13 +57,24 @@ abstract class BuildCangjie: Exec() {
 
         super.exec()
 
+        val assets = generatedAssets.get().asFile
+        assets.mkdirs()
+        val artwork = workingDir.resolve("iosApp/tetris")
+        artwork.resolve("PlumArcade.ttf").copyTo(assets.resolve("PlumArcade.ttf"), overwrite = true)
+        for (piece in "iotszjl") {
+            val name = "tile_$piece"
+            artwork.resolve("Assets.xcassets/$name.imageset/tile.png")
+                .copyTo(assets.resolve("$name.png"), overwrite = true)
+        }
+
         val runtimeDir = File(cangjieHome.get(), "runtime/lib/linux_android_aarch64_cjnative")
         val nativeLibraries = listOf(
-            workingDir.resolve("target/aarch64-linux-android24/release/tetris_android/libtetris_android.so"),
+            workingDir.resolve("target/aarch64-linux-android24/release/tetris/src/android/product/libtetris.so"),
             runtimeDir.resolve("libcangjie-runtime.so"),
             runtimeDir.resolve("libboundscheck.so"),
             llvmNdk.resolve("sysroot/usr/lib/aarch64-linux-android/libc++_shared.so"),
-        )
+        ) + listOf("core", "random", "time", "math", "collection", "convert", "binary", "io", "sync")
+            .map { runtimeDir.resolve("libcangjie-std-$it.so") }
 
         val abiDir = generatedJniLibs.get().dir("arm64-v8a").asFile
         abiDir.mkdirs()
@@ -80,25 +97,32 @@ androidComponents {
 
     val androidSdkPathProvider = sdkComponents.sdkDirectory.map { it.asFile.absolutePath }
 
+    // Both variants embed the same release library and share the CJPM workspace.
+    val buildCangjie = tasks.register<BuildCangjie>("buildCangjie") {
+        workingDir(rootProject.file(".."))
+        llvmNdkPath.set(llvmNdkPathProvider)
+        androidSdkPath.set(androidSdkPathProvider)
+        cangjieHome.set(cangjieHomeProvider)
+
+        commandLine(
+            "bash", "tetris/scripts/android-build.sh",
+            "build", "-m", "tetris", "--target", "aarch64-linux-android24",
+        )
+
+        inputs.files(rootProject.fileTree("../tetris/src") {
+            include("common/**", "android/**")
+            exclude("android/ui/generated_*.cj")
+        })
+        inputs.files(listOf("cjpm.toml", "build.cj", "scripts/utils.sh",
+            "tetris/cjpm.toml.in", "tetris/mobile.toml.in").map { workingDir.resolve(it) })
+        inputs.files(rootProject.fileTree("../iosApp/tetris") {
+            include("PlumArcade.ttf", "Assets.xcassets/tile_*.imageset/tile.png")
+        })
+        inputs.dir(workingDir.resolve("tetris/scripts"))
+    }
+
     onVariants { variant ->
-        val suffix = variant.name.replaceFirstChar { it.uppercase() }
-
-        val buildCangjie = tasks.register<BuildCangjie>("build${suffix}Cangjie") {
-            workingDir(rootProject.file("../tetris_android"))
-            llvmNdkPath.set(llvmNdkPathProvider)
-            androidSdkPath.set(androidSdkPathProvider)
-            cangjieHome.set(cangjieHomeProvider)
-
-            commandLine("cjpm", "build", "--target", "aarch64-linux-android24")
-
-            inputs.dir(workingDir.resolve("src"))
-            inputs.dir(workingDir.resolve("../tetris/src"))
-            inputs.file(workingDir.resolve("cjpm.toml"))
-            inputs.file(workingDir.resolve("../tetris/cjpm.toml"))
-            inputs.file(workingDir.resolve("build.cj"))
-            inputs.dir(workingDir.resolve("scripts"))
-        }
-
+        variant.sources.assets?.addGeneratedSourceDirectory(buildCangjie, BuildCangjie::generatedAssets)
         variant.sources.java?.addGeneratedSourceDirectory(
             buildCangjie,
             BuildCangjie::generatedJava,

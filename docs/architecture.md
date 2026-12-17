@@ -1,35 +1,40 @@
 # Module architecture
 
-The project has one shared game core and a platform module for each native app. Dependencies point toward the core.
+Both native apps build one Cangjie module. The [game package](../tetris/src/common/game/) owns the rules and session. The [shared UI](../tetris/src/common/ui/) imports game types for gestures, layout and drawing. Keep dependencies pointing from `tetris.ui` to `tetris.game`. The [Darwin tests](../tetris/src/darwin/) mirror these packages.
 
 ```mermaid
 flowchart LR
-    ios["Native app · iosApp"] -->|TetrisKit| iosModule["Platform module · tetris_ios"]
-    android["Native app · androidApp"] -->|tetris_cj| androidModule["Platform module · tetris_android"]
-    iosModule -->|GameSession| core["Core · tetris"]
-    androidModule -.->|planned GameSession integration| core
+    ios["iosApp"] -->|TetrisKit| ui["tetris"]
+    android["androidApp"] -->|tetris_cj| ui
 ```
 
-## Responsibilities
+CJPM maps subdirectories to packages. Each selected product needs a package header even when its implementation comes entirely from shared sources. The small `package.cj` files provide these headers.
 
-| Role | Modules | Responsibility |
+## Building the UI
+
+Xcode and Gradle run `cjpm build -m tetris --target <triple>` from the workspace root. The [workspace hook](../build.cj) generates `tetris/cjpm.toml` from the [base template](../tetris/cjpm.toml.in) and adds [mobile settings](../tetris/mobile.toml.in) for native builds. It generates bindings in the selected source set. Host builds and tests use the base template alone. The generated manifest is shared, so simultaneous builds can overwrite each other's settings.
+
+| Target | Source set | Native build |
 | --- | --- | --- |
-| Core | [tetris](../tetris/) | Owns the board, pieces, and game rules. Exposes `GameSession` so both platforms can apply actions and read the visible board using the same game model. |
-| Platform module | [tetris_ios](../tetris_ios/), [tetris_android](../tetris_android/) | Connects the core to one platform. Owns the bindings, translates platform input into core calls, and exposes a native game view for the app to embed. |
-| Native app | [iosApp](../iosApp/), [androidApp](../androidApp/) | Owns the application entry point, screen composition, and packaging. Includes its platform module in the app build. |
+| iOS device and simulator | [ios](../tetris/src/ios/) | Compiles native views with generated Foundation bindings. Xcode links the bundled static archive into TetrisKit. |
+| Android arm64 | [android](../tetris/src/android/) | Adds generated Java bindings. Debug and Release share one Gradle task that builds `libtetris.so`. The app packages the runtime and standard library dependencies as shared libraries. |
+
+The [module template](../tetris/cjpm.toml.in) maps both `os.ios` and `os.darwin` to `user.tetris.apple`. The intermediate [Apple source set](../tetris/src/apple/) contains the drawing adapter. Both platforms use the [menu state](../tetris/src/common/ui/menu_state.cj) and [settings](../tetris/src/common/ui/game_settings.cj) from the common source set. CJPM selects `os.ios` from the Xcode target and `os.darwin` for [host tests on macOS](../tetris/src/darwin/). This lets the tests exercise the Apple adapter without loading UIKit.
 
 ## How the modules interact
 
-The boundary between a platform module and the core is `GameSession`. The platform module creates a session and calls `newGame()` to start it. When input arrives, the module translates it into a `GameAction` and calls `apply`. The core decides whether the action changes the game state. For example, the platform interprets a drag as a request to move left, while the core checks whether the piece fits at the new position. [Session API](../tetris/src/game_session.cj) · [Game rules](../tetris/src/tetris.cj)
+The UI uses `GameSession` to access the core. The view creates a session and calls `newGame()` to start it. When input arrives, the UI translates it into a `GameAction` and calls `apply`. The core decides whether the action changes the game state. For example, the platform interprets a drag as a request to move left, while the core checks whether the piece fits at the new position. [Session API](../tetris/src/common/game/game_session.cj) · [Game rules](../tetris/src/common/game/tetris.cj)
 
-The iOS screen starts in the main menu. The board sends `Pause` when its scene becomes inactive or the player taps pause. Returning to the scene leaves the game paused until the player taps Resume. It passes monotonic timestamps to `tick` before applying input and when a timer fires. The session accounts for elapsed time and exposes `nextStep`, the delay for the next one-shot timer. Only a running session has a pending step. The view reschedules when a drop or a clock step can change the deadline. Moves and turns keep the existing timer.
+The iOS screen starts in the main menu. The board sends `Pause` when its scene becomes inactive or the player taps pause. Returning to the scene leaves the game paused until the player taps Resume. It passes monotonic timestamps to `tick` before applying input and when a timer fires. The session accounts for elapsed time and exposes `nextStep`, the delay for the next one-shot timer. Only a running session has a pending step. Both views reschedule when a drop or a clock step can change the deadline. Moves and turns keep the existing timer.
 
-To display the result, the platform module can call `snapshot` with a reusable buffer. The core fills it with the visible board, including the active piece. The caller can then draw the occupied cells using platform coordinates and drawing APIs.
+To display the result, the UI can call `snapshot` with a reusable buffer. The core fills it with the visible board, including the active piece. The shared [drawBoard](../tetris/src/common/ui/board_drawing.cj) walks the grid, skyline and visible rows. It skips empty cells and clips drawing requests to the dirty region. The native view paints the background and clips to its bounds.
 
-The interface between the native app and its platform module varies by platform.
+CJPM selects a `specific` implementation of the `common` class `BoardCanvas`. [iOS](../tetris/src/apple/ui/canvas.cj) forwards rectangles in points for conversion to `CGRect`. [Android](../tetris/src/android/ui/canvas.cj) converts pixel rectangles to four Float32 edges for Canvas. Gesture distances use points or dp, so an Android view must divide touch coordinates and cell size by the display density. The [module decision](adr/0008-single-module.md) explains why exported views use ordinary platform declarations.
 
-- **iOS** exposes a game view through `TetrisKit`. The app embeds the view in its screen. The root `TetrisUIView` hosts `GameHUD` and `GameMenu`. Both use `GameButton` controls. The HUD contains `GameBoardView` and three `PiecePreview` views. The board owns the session, handles gestures, and draws board snapshots. The HUD reads the score and three upcoming masks from that same session. [Game view](../tetris_ios/src/tetris_ui_view.cj) · [App screen](../iosApp/tetris/tetrisApp.swift)
-- **Android** packages the platform module through the `tetris_cj` library. The Compose screen currently displays a greeting. The planned game view will handle input and drawing and will be hosted through `AndroidView`. [App screen](../androidApp/app/src/main/java/dev/filaco/tetris/MainActivity.kt) · [Native view decision](adr/0003-self-contained-game-view.md)
+## Native integration
+
+- **iOS** exposes a game view through `TetrisKit`. The app embeds the view in its screen. The root `TetrisUIView` hosts `GameHUD` and `GameMenu`. Both use `GameButton` controls. The HUD contains `GameBoardView` and three `PiecePreview` views. The board owns the session, handles gestures, and draws board snapshots. The HUD reads the score and three upcoming masks from that same session. [Game view](../tetris/src/ios/tetris_ui_view.cj) · [App screen](../iosApp/tetris/tetrisApp.swift)
+- **Android** packages the UI through the `tetris_cj` library. The [board renderer](../tetris/src/android/board_renderer.cj) accepts drawing callbacks and a session. Compose hosts [GameView](../tetris/src/android/game_view.cj) through `AndroidView`. The Cangjie view owns the session and schedules each step with `View.postDelayed` and a Cangjie implementation of `Runnable`. [Java Mirror Gen](../tetris/scripts/android-bindings.sh) generates the Android API bindings from `android.jar`. The view pauses on loss of window focus and saves gesture preferences in SharedPreferences. [App screen](../androidApp/app/src/main/java/dev/filaco/tetris/MainActivity.kt) · [Native view decision](adr/0003-self-contained-game-view.md)
 
 ## Linking UIKit views
 

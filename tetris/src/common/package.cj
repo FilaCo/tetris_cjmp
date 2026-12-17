@@ -1,0 +1,3 @@
+@NonProduct
+features {}
+package tetris
