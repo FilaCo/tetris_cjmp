@@ -8,7 +8,7 @@ flowchart LR
     android["androidApp"] -->|tetris_cj| ui
 ```
 
-CJPM maps subdirectories to packages. Each selected product needs a package header even when its implementation comes entirely from shared sources. The small `package.cj` files provide these headers.
+CJPM maps subdirectories to packages. Each selected product needs a package header even when its implementation comes entirely from shared sources. Each header file takes its name from its directory, as in `darwin/darwin.cj` and `ios/game/game.cj`.
 
 ## Building the UI
 
