@@ -1,4 +1,4 @@
-features {user.tetris.apple, os.ios}
+features {os.ios}
 package tetris
 
 import tetris.ui.*

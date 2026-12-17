@@ -14,7 +14,7 @@ Store a shared board-order mask for each packed piece key, with the top-left cel
 
 ## Consequences
 
-The board reads the 32-entry piece table directly. The benchmark compares both checks on the same 4,096 placements (seed 42), including positions beyond the edges. Masks are looked up before timing. The partially filled board has random occupancy in its bottom half. [Benchmark and equivalence test](../../tetris/src/darwin/game/board_test.cj)
+The board reads the 32-entry piece table directly. The benchmark compares both checks on the same 4,096 placements (seed 42), including positions beyond the edges. Masks are looked up before timing. The partially filled board has random occupancy in its bottom half. [Benchmark and equivalence test](../../tetris/src/common/game/board_test.cj)
 
 Median time per 4,096 placements in one optimized host run on arm64 macOS with Cangjie 1.3.0-alpha.20261206001009:
 

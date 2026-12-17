@@ -1,4 +1,4 @@
-features {user.tetris.apple, os.ios}
+features {os.ios}
 package tetris
 
 import tetris.ui.*
@@ -25,50 +25,6 @@ class GameMenu <: UIView {
         card.addSubview(title)
         card.addSubview(detail)
         detail.numberOfLines = 0
-    }
-
-    private let backdrop = TitleBackdrop()
-    private let logo = GameLogo()
-    private let card = UIView()
-    private let title = label("", 27.0)
-    private let detail = label("", 17.0)
-    private var controls: Array<GameButton> = []
-
-    func unbind() {
-        for (button in controls) {
-            button.unbind()
-        }
-    }
-
-    func updateLabels(content: MenuContent) {
-        for (i in 0..controls.size) {
-            controls[i].setTitle(content.buttons[i].title)
-        }
-    }
-
-    func show(content: MenuContent, send: (MenuAction) -> Unit) {
-        unbind()
-        for (button in controls) {
-            button.removeFromSuperview()
-        }
-        let isTitle = content.title.isEmpty()
-        hidden = false
-        backgroundColor = if (isTitle) { Theme.plum } else { Theme.dim }
-        card.hidden = isTitle
-        backdrop.hidden = !isTitle
-        logo.hidden = !isTitle
-        title.text = NSString(content.title)
-        detail.hidden = content.detail.isEmpty()
-        detail.text = NSString(content.detail)
-        detail.font = if (content.result) { gameFont(24.0) } else { UIFont.systemFontOfSizeWeight(16.0, 0.12) }
-        controls = Array(content.buttons.size, { i =>
-            let item = content.buttons[i]
-            let button = GameButton(item.title, Theme.rgb(item.color))
-            button.bind { => send(item.action) }
-            if (isTitle) { addSubview(button) } else { card.addSubview(button) }
-            button
-        })
-        setNeedsLayout()
     }
 
     /**
@@ -119,6 +75,50 @@ class GameMenu <: UIView {
             controls[i].layer.frame = box(x: 24.0, y: y, width: button, height: 52.0)
         }
     }
+
+    func unbind() {
+        for (button in controls) {
+            button.unbind()
+        }
+    }
+
+    func updateLabels(content: MenuContent) {
+        for (i in 0..controls.size) {
+            controls[i].setTitle(content.buttons[i].title)
+        }
+    }
+
+    func show(content: MenuContent, send: (MenuAction) -> Unit) {
+        unbind()
+        for (button in controls) {
+            button.removeFromSuperview()
+        }
+        let isTitle = content.title.isEmpty()
+        hidden = false
+        backgroundColor = if (isTitle) { Theme.plum } else { Theme.dim }
+        card.hidden = isTitle
+        backdrop.hidden = !isTitle
+        logo.hidden = !isTitle
+        title.text = NSString(content.title)
+        detail.hidden = content.detail.isEmpty()
+        detail.text = NSString(content.detail)
+        detail.font = if (content.result) { gameFont(24.0) } else { UIFont.systemFontOfSizeWeight(16.0, 0.12) }
+        controls = Array(content.buttons.size, { i =>
+            let item = content.buttons[i]
+            let button = GameButton(item.title, Theme.rgb(item.color))
+            button.bind { => send(item.action) }
+            if (isTitle) { addSubview(button) } else { card.addSubview(button) }
+            button
+        })
+        setNeedsLayout()
+    }
+
+    private let backdrop = TitleBackdrop()
+    private let logo = GameLogo()
+    private let card = UIView()
+    private let title = label("", 27.0)
+    private let detail = label("", 17.0)
+    private var controls: Array<GameButton> = []
 }
 
 /**

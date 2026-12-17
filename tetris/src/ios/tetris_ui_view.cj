@@ -1,4 +1,4 @@
-features {user.tetris.apple, os.ios}
+features {os.ios}
 package tetris
 
 import tetris.ui.*
@@ -7,12 +7,6 @@ import tetris.foundation.*
 
 private let dragKey = NSString("fullCellDrag")
 private let flickKey = NSString("flickMode")
-
-func loadControls() {
-    let defaults = NSUserDefaults.standardUserDefaults
-    GameSettings(fullCellDrag: defaults.boolForKey(dragKey),
-        mode: decodeFlickMode(defaults.integerForKey(flickKey)))
-}
 
 /**
  * Self-contained iOS game screen, including navigation and the playfield.
@@ -205,4 +199,10 @@ public class TetrisUIView <: UIView {
             menu.unbind()
         }
     }
+}
+
+private func loadControls() {
+    let defaults = NSUserDefaults.standardUserDefaults
+    GameSettings(fullCellDrag: defaults.boolForKey(dragKey),
+        mode: decodeFlickMode(defaults.integerForKey(flickKey)))
 }

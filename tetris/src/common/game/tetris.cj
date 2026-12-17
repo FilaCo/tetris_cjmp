@@ -15,11 +15,17 @@ interface PieceSource {
 }
 
 class BagPieceSource <: PieceSource {
+    /**
+     * Starts a fresh shuffle of all seven pieces.
+     */
     public func reset(): Unit {
         remaining = bag.size
         rank = Int64(rnd.nextUInt16(BAG_PERMUTATIONS))
     }
 
+    /**
+     * Draws one piece without replacement, refilling an empty bag.
+     */
     public func next(): PieceKind {
         if (remaining == 0) { reset() }
 

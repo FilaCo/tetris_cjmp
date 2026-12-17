@@ -22,4 +22,4 @@ Two optimized host runs (arm64 macOS, Cangjie 1.3.0-alpha.20261206001009) gave t
 
 ## Consequences
 
-The table groups entries by piece, with one orientation per line. Lookup reads the shared array at runtime. The 32 entries require 64 bytes of element data plus one array’s storage overhead. The fixed-length VArray alternative can store those elements inline. The literal match, Array, and VArray variants are kept in the benchmark suite, with equivalence checks for all byte values. [Lookup benchmarks](../../tetris/src/darwin/game/mask_lookup_test.cj) · [Heap benchmark](../../tetris/src/darwin/game/memory_test.cj).
+The table groups entries by piece, with one orientation per line. Lookup reads the shared array at runtime. The 32 entries require 64 bytes of element data plus one array’s storage overhead. The fixed-length VArray alternative can store those elements inline. The literal match, Array, and VArray variants are kept in the benchmark suite, with equivalence checks for all byte values. [Lookup benchmarks](../../tetris/src/common/game/mask_lookup_test.cj) · [Heap benchmark](../../tetris/src/common/game/memory_test.cj).

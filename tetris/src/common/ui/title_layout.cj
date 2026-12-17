@@ -10,6 +10,8 @@ protected let LOGO = [("T", PEACH), ("E", MINT), ("T", LILAC), ("R", PEACH), ("I
  * Decorative tiles in stable order for reusable image views.
  */
 protected class TitleLayout {
+    protected let tiles: Array<(CellKind, BoardRect)>
+
     protected init(w: Float64, h: Float64) {
         let side = smaller(46.0, smaller(w * 0.085, h * 0.048))
         let groups = [
@@ -28,6 +30,4 @@ protected class TitleLayout {
             (kind, BoardRect(x + Float64(p % 4) * side, y + Float64(p / 4) * side, side, side))
         })
     }
-
-    protected let tiles: Array<(CellKind, BoardRect)>
 }

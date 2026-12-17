@@ -23,17 +23,18 @@ val cangjieHomeProvider = providers.gradleProperty("cangjieHome")
     .orElse(providers.environmentVariable("CANGJIE_HOME").filter { File(it, "lib/library-loader.jar").isFile })
     .orElse(providers.systemProperty("user.home").map { "$it/.cangjie_android" })
 
-abstract class BuildCangjie: Exec() {
+internal abstract class BuildCangjie : Exec() {
     @get:OutputDirectory
     abstract val generatedAssets: DirectoryProperty
     @get:OutputDirectory
     abstract val generatedJava: DirectoryProperty
+    @get:OutputDirectory
+    abstract val generatedJniLibs: DirectoryProperty
+
     @get:Input
     abstract val llvmNdkPath: Property<String>
     @get:Input
     abstract val androidSdkPath: Property<String>
-    @get:OutputDirectory
-    abstract val generatedJniLibs: DirectoryProperty
     @get:Input
     abstract val cangjieHome: Property<String>
 
@@ -69,7 +70,7 @@ abstract class BuildCangjie: Exec() {
 
         val runtimeDir = File(cangjieHome.get(), "runtime/lib/linux_android_aarch64_cjnative")
         val nativeLibraries = listOf(
-            workingDir.resolve("target/aarch64-linux-android24/release/tetris/src/android/java/product/libtetris.so"),
+            workingDir.resolve("target/aarch64-linux-android24/release/tetris/src/android/product/libtetris.so"),
             runtimeDir.resolve("libcangjie-runtime.so"),
             runtimeDir.resolve("libboundscheck.so"),
             llvmNdk.resolve("sysroot/usr/lib/aarch64-linux-android/libc++_shared.so"),
@@ -110,8 +111,8 @@ androidComponents {
         )
 
         inputs.files(rootProject.fileTree("../tetris/src") {
-            include("common/**", "android/core/**", "android/java/**")
-            exclude("android/java/ui/generated_*.cj")
+            include("common/**", "android/**")
+            exclude("android/ui/generated_*.cj")
         })
         inputs.files(listOf("cjpm.toml", "build.cj", "scripts/utils.sh",
             "tetris/cjpm.toml.in", "tetris/mobile.toml.in").map { workingDir.resolve(it) })

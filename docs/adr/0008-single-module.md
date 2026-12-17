@@ -2,7 +2,7 @@
 
 Date: 2026-12-16
 
-Status: accepted
+Status: superseded by [ADR 0009](0009-common-tests.md)
 
 ## Context
 

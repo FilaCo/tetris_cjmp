@@ -12,16 +12,11 @@ Add unit tests for shared game logic and platform bindings. See the [testing con
 
 With the Cangjie SDK active, run `cjpm test` from the repository root. The workspace [build script](build.cj) generates the module manifest before testing. Edit the [template](tetris/cjpm.toml.in) to change it.
 
-On macOS, CJPM selects [Darwin tests](tetris/src/darwin/) by default. These cover the game rules, session, gestures, redraw, layout, previews and the Apple adapter. To test the Android adapter on the same host, disable automatic feature selection so CJPM selects only the Android product.
-
-```sh
-cjpm test
-cjpm test --no-feature-deduce --enable-features os.android
-```
+Host tests compile only [common](tetris/src/common/), including the drawing tests with recording callbacks. Run `cd androidApp && ./gradlew :app:connectedDebugAndroidTest` with an arm64 device or emulator to exercise the exported Java view.
 
 Run `cjpm bench --filter 'BoardDrawingBench.*'` to measure shared drawing with a full board and a single-cell clip. The callbacks count drawing requests. The timings exclude UIKit, Android Canvas and native interop. Run benchmarks and mobile builds sequentially because they share the generated manifest.
 
-These tests do not require a simulator or an Android SDK. Build the native apps separately to check [interop and linking](docs/sdk-issues.md#common-and-specific-source-sets).
+The common tests do not require a simulator or an Android SDK. Build the native apps separately to check [interop and linking](docs/sdk-issues.md#common-and-specific-source-sets).
 
 ## Submit a pull request
 

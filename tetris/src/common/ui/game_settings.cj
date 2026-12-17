@@ -48,7 +48,7 @@ protected class GameSettings {
 /**
  * Preserve the original NSUserDefaults codes independently of menu order.
  */
-protected func encodeFlickMode(mode: FlickMode) {
+protected const func encodeFlickMode(mode: FlickMode) {
     match (mode) {
         case Short => 0
         case Long => 1
@@ -56,7 +56,7 @@ protected func encodeFlickMode(mode: FlickMode) {
     }
 }
 
-protected func decodeFlickMode(code: Int64) {
+protected const func decodeFlickMode(code: Int64) {
     match (code) {
         case 1 => FlickMode.Long
         case 2 => FlickMode.Disabled

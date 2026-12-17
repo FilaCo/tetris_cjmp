@@ -1,4 +1,4 @@
-features {user.tetris.apple, os.ios}
+features {os.ios}
 package tetris
 
 import tetris.game.*
@@ -54,21 +54,6 @@ class GameBoardView <: UIView {
         paintBoard(boardLayout(bounds), rect, boardBuf, highlighted, skyline)
     }
 
-    private GameBoardView(
-        frame: CGRect,
-        private var boardBuf!: Array<UInt32>,
-        private var nextBuf!: Array<UInt32>,
-        private var highlighted!: UInt32,
-        private var skyline!: UInt32,
-
-        private var lastWidth!: Float64,
-        private var lastHeight!: Float64
-    ) {
-        super(frame)
-
-        backgroundColor = Theme.field
-    }
-
     func refreshBoard(session: GameSession) {
         let layout = boardLayout(bounds)
         session.snapshot(nextBuf)
@@ -89,5 +74,20 @@ class GameBoardView <: UIView {
         boardBuf = nextBuf
         nextBuf = previous
         highlighted = nextHighlight
+    }
+
+    private GameBoardView(
+        frame: CGRect,
+        private var boardBuf!: Array<UInt32>,
+        private var nextBuf!: Array<UInt32>,
+        private var highlighted!: UInt32,
+        private var skyline!: UInt32,
+
+        private var lastWidth!: Float64,
+        private var lastHeight!: Float64
+    ) {
+        super(frame)
+
+        backgroundColor = Theme.field
     }
 }

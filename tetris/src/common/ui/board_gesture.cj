@@ -170,5 +170,5 @@ private enum DragAxis {
 /**
  * Avoid duplicate LTO symbols from frozen std.math.abs in the common source set.
  */
-private func magnitude(value: Float64) { if (value < 0.0) { -value } else { value } }
-private func magnitude(value: Int64) { if (value < 0) { -value } else { value } }
+private const func magnitude(value: Float64) { if (value < 0.0) { -value } else { value } }
+private const func magnitude(value: Int64) { if (value < 0) { -value } else { value } }

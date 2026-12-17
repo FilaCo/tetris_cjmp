@@ -10,52 +10,7 @@ compile-option = "-Woff unused"
 [profile]
 experimental = true
 
-[[feature]]
-name = "user.tetris.apple"
-mapping = []
-
-[[feature]]
-name = "os.ios"
-mapping = ["user.tetris.apple"]
-
-[[feature]]
-name = "os.darwin"
-mapping = ["user.tetris.apple"]
-
-[[feature]]
-name = "user.tetris.android"
-mapping = []
-
-[[feature]]
-name = "os.android"
-mapping = ["user.tetris.android"]
-
 [[source-set]]
 name = "common"
 src-dir = "./src/common"
 features = []
-
-[[source-set]]
-name = "apple"
-src-dir = "./src/apple"
-features = ["user.tetris.apple"]
-
-[[source-set]]
-name = "ios"
-src-dir = "./src/ios"
-features = ["user.tetris.apple", "os.ios"]
-
-[[source-set]]
-name = "darwin"
-src-dir = "./src/darwin"
-features = ["user.tetris.apple", "os.darwin"]
-
-[[source-set]]
-name = "androidCore"
-src-dir = "./src/android/core"
-features = ["user.tetris.android"]
-
-[[source-set]]
-name = "android"
-src-dir = "./src/android/@ANDROID_SOURCE@"
-features = ["user.tetris.android", "os.android"]

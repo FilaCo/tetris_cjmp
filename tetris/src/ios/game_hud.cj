@@ -1,4 +1,4 @@
-features {user.tetris.apple, os.ios}
+features {os.ios}
 package tetris
 
 import tetris.game.*
@@ -11,9 +11,9 @@ import tetris.foundation.*
  */
 @ObjC
 class GameHUD <: UIView {
-    let board = GameBoardView()
-    let pause = GameButton("", Theme.peach)
-
+    /**
+     * Creates the score, previews, pause control and board.
+     */
     public init() {
         super(CGRect())
         addSubview(caption)
@@ -33,17 +33,9 @@ class GameHUD <: UIView {
         }
     }
 
-    func update(game: GameSession) {
-        if (game.score != points) {
-            points = game.score
-            score.text = NSString(points.toString())
-        }
-        for (index in 0..PREVIEW_COUNT) {
-            let (kind, mask) = game.preview(index)
-            pieces[index].update(kind, mask)
-        }
-    }
-
+    /**
+     * Fits the game controls and board to the available bounds.
+     */
     public override func layoutSubviews(): Unit {
         super.layoutSubviews()
         let layout = GameLayout(bounds.size.width, bounds.size.height)
@@ -55,6 +47,20 @@ class GameHUD <: UIView {
         pause.layer.frame = cgRect(layout.pause)
         for (i in 0..PREVIEW_COUNT) {
             pieces[i].layer.frame = cgRect(layout.preview(i))
+        }
+    }
+
+    let board = GameBoardView()
+    let pause = GameButton("", Theme.peach)
+
+    func update(game: GameSession) {
+        if (game.score != points) {
+            points = game.score
+            score.text = NSString(points.toString())
+        }
+        for (index in 0..PREVIEW_COUNT) {
+            let (kind, mask) = game.preview(index)
+            pieces[index].update(kind, mask)
         }
     }
 
@@ -71,6 +77,18 @@ class GameHUD <: UIView {
  */
 @ObjC
 private class PiecePreview <: UIView {
+    /**
+     * Centers the current piece in its preview.
+     */
+    public override func layoutSubviews(): Unit {
+        super.layoutSubviews()
+        if (mask == 0) { return }
+        let area = BoardRect(0.0, 0.0, bounds.size.width, bounds.size.height)
+        for (index in 0..tiles.size) {
+            tiles[index].layer.frame = cgRect(previewTile(area, offsets[index], shapeCenter))
+        }
+    }
+
     init(index: Int64) {
         super(CGRect())
         position = index + 1
@@ -96,15 +114,6 @@ private class PiecePreview <: UIView {
             tile.hidden = false
         }
         setNeedsLayout()
-    }
-
-    public override func layoutSubviews(): Unit {
-        super.layoutSubviews()
-        if (mask == 0) { return }
-        let area = BoardRect(0.0, 0.0, bounds.size.width, bounds.size.height)
-        for (index in 0..tiles.size) {
-            tiles[index].layer.frame = cgRect(previewTile(area, offsets[index], shapeCenter))
-        }
     }
 
     private let position: Int64

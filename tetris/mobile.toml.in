@@ -1,4 +1,14 @@
 
+[[source-set]]
+name = "ios"
+src-dir = "./src/ios"
+features = ["os.ios"]
+
+[[source-set]]
+name = "android"
+src-dir = "./src/android"
+features = ["os.android"]
+
 [package.package-configuration.tetris]
 compile-option = "@OPTIONS@"
 

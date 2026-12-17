@@ -2,7 +2,7 @@
 
 | # | Rule |
 | --- | --- |
-| C1 | Keep unit tests in `*_test.cj` files in the selected product source set. Use `src/darwin/` for shared and Apple tests and `src/android/` for Android tests. |
+| C1 | Keep Cangjie unit tests and benchmarks next to the code in `src/common/` in `*_test.cj` files. Inject callbacks or test doubles for native dependencies. Test Java and Objective-C exports in Kotlin and Swift respectively. |
 | C2 | Mark the three phases of each test with `// arrange`, `// act`, and `// assert` comments. |
 | C3 | Implement microbenchmarks with `@Bench`. |
 | C4 | Use the full capabilities of `std.unittest` and `std.unittest.testmacro`. Prefer parameterized tests for cases that differ only in their inputs and expected results. Write property-based tests for invariants and use test doubles to check interactions with dependencies. |

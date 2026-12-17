@@ -5,19 +5,32 @@ package tetris.ui
 import tetris.game.*
 
 /**
- * Drawing callbacks supplied by the native view. The SDK requires a common constructor.
+ * Receives grid lines and tiles in the layout's coordinate system.
  */
-public common class BoardCanvas {
-    common func grid(rect: BoardRect): Unit
-    common func tile(rect: BoardRect, kind: CellKind, highlighted: Bool): Unit
+protected class BoardCanvas {
+    /**
+     * Injects the two drawing operations for a surface or test recorder.
+     */
+    protected BoardCanvas(let grid: (BoardRect) -> Unit, let tile: (BoardRect, CellKind, Bool) -> Unit) {}
+}
 
-    private common init()
+/**
+ * Converts drawing rectangles to pixel edges at the native canvas boundary.
+ */
+protected func pixelCanvas(grid: (Float32, Float32, Float32, Float32) -> Unit,
+    tile: (Float32, Float32, Float32, Float32, CellKind, Bool) -> Unit) {
+    BoardCanvas(
+        { r => grid(Float32(r.x), Float32(r.y), Float32(r.x + r.width), Float32(r.y + r.height)) },
+        { r, kind, flash =>
+            tile(Float32(r.x), Float32(r.y), Float32(r.x + r.width), Float32(r.y + r.height), kind, flash)
+        }
+    )
 }
 
 /**
  * Draws the grid and occupied cells intersecting the dirty region over a prepared background.
  */
-public func drawBoard(canvas: BoardCanvas, layout: BoardLayout, dirty: BoardRect, board: Array<UInt32>,
+protected func drawBoard(canvas: BoardCanvas, layout: BoardLayout, dirty: BoardRect, board: Array<UInt32>,
     highlighted: UInt32, skyline: UInt32, lineWidth!: Float64 = 0.5): Unit {
     if (dirty.width <= 0.0 || dirty.height <= 0.0 || layout.cellSize <= 0.0) { return }
 

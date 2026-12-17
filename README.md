@@ -8,4 +8,6 @@ The [SwiftUI screen](iosApp/tetris/tetrisApp.swift) embeds [TetrisUIView](tetris
 
 ## Java interop on Android
 
-[MainActivity](androidApp/app/src/main/java/dev/filaco/tetris/MainActivity.kt) embeds the Cangjie [GameView](tetris/src/android/java/game_view.cj) with Compose `AndroidView`. The view extends Android’s `FrameLayout` directly. [The build script](tetris/scripts/android-bindings.sh) runs `java-mirror-gen` on `android.jar` to expose widgets, touch events and Canvas drawing to Cangjie.
+[MainActivity](androidApp/app/src/main/java/dev/filaco/tetris/MainActivity.kt) embeds the Cangjie [GameView](tetris/src/android/game_view.cj) with Compose `AndroidView`. The view extends Android’s `FrameLayout` directly. [The build script](tetris/scripts/android-bindings.sh) runs `java-mirror-gen` on `android.jar` to expose widgets, touch events and Canvas drawing to Cangjie.
+
+See [Android frame measurements](docs/android-performance.md) for the drag scenario and gesture settings.

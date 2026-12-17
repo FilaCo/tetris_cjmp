@@ -25,11 +25,16 @@ class GameViewTest {
         ActivityScenario.launch(MainActivity::class.java).use {
             onView(withText("PLAY")).perform(click())
 
-            // act & assert
+            // act
             pressBack()
+
+            // assert
             onView(withText("PAUSED")).check(matches(isDisplayed()))
 
+            // act
             pressBack()
+
+            // assert
             onView(withContentDescription("Pause")).check(matches(isDisplayed()))
         }
     }
@@ -41,10 +46,12 @@ class GameViewTest {
             onView(withText("PLAY")).perform(click())
             pressBack()
 
-            // act & assert
+            // act
             for (option in listOf("SETTINGS", "RESTART", "MAIN MENU")) {
                 onView(withText(option)).perform(click())
                 pressBack()
+
+                // assert
                 onView(withText("RESUME")).check(matches(isDisplayed()))
             }
         }
@@ -72,11 +79,16 @@ class GameViewTest {
             onView(withText("PLAY")).perform(click())
             onView(withContentDescription("Pause")).perform(click())
 
-            // act & assert
+            // act
             onView(withText("SETTINGS")).perform(click())
+
+            // assert
             onView(withText(startsWith("HARD DROP SWIPE"))).check(matches(isDisplayed()))
 
+            // act
             onView(withText("BACK")).perform(click())
+
+            // assert
             onView(withText("PAUSED")).check(matches(isDisplayed()))
         }
     }
@@ -88,12 +100,17 @@ class GameViewTest {
             onView(withText("PLAY")).perform(click())
             onView(withContentDescription("Pause")).perform(click())
 
-            // act & assert
+            // act
             onView(withText("MAIN MENU")).perform(click())
             onView(withText("CANCEL")).perform(click())
+
+            // assert
             onView(withText("RESUME")).check(matches(isDisplayed()))
 
+            // act
             onView(withText("RESUME")).perform(click())
+
+            // assert
             onView(withContentDescription("Pause")).check(matches(isDisplayed()))
         }
     }
