@@ -69,7 +69,7 @@ abstract class BuildCangjie: Exec() {
 
         val runtimeDir = File(cangjieHome.get(), "runtime/lib/linux_android_aarch64_cjnative")
         val nativeLibraries = listOf(
-            workingDir.resolve("target/aarch64-linux-android24/release/tetris/src/android/product/libtetris.so"),
+            workingDir.resolve("target/aarch64-linux-android24/release/tetris/src/android/java/product/libtetris.so"),
             runtimeDir.resolve("libcangjie-runtime.so"),
             runtimeDir.resolve("libboundscheck.so"),
             llvmNdk.resolve("sysroot/usr/lib/aarch64-linux-android/libc++_shared.so"),
@@ -110,8 +110,8 @@ androidComponents {
         )
 
         inputs.files(rootProject.fileTree("../tetris/src") {
-            include("common/**", "android/**")
-            exclude("android/ui/generated_*.cj")
+            include("common/**", "android/core/**", "android/java/**")
+            exclude("android/java/ui/generated_*.cj")
         })
         inputs.files(listOf("cjpm.toml", "build.cj", "scripts/utils.sh",
             "tetris/cjpm.toml.in", "tetris/mobile.toml.in").map { workingDir.resolve(it) })

@@ -22,6 +22,14 @@ mapping = ["user.tetris.apple"]
 name = "os.darwin"
 mapping = ["user.tetris.apple"]
 
+[[feature]]
+name = "user.tetris.android"
+mapping = []
+
+[[feature]]
+name = "os.android"
+mapping = ["user.tetris.android"]
+
 [[source-set]]
 name = "common"
 src-dir = "./src/common"
@@ -43,6 +51,11 @@ src-dir = "./src/darwin"
 features = ["user.tetris.apple", "os.darwin"]
 
 [[source-set]]
+name = "androidCore"
+src-dir = "./src/android/core"
+features = ["user.tetris.android"]
+
+[[source-set]]
 name = "android"
-src-dir = "./src/android"
-features = ["os.android"]
+src-dir = "./src/android/@ANDROID_SOURCE@"
+features = ["user.tetris.android", "os.android"]

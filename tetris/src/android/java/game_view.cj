@@ -1,14 +1,9 @@
-features {os.android}
+features {user.tetris.android, os.android}
 package tetris
 
 import tetris.game.*
 import tetris.ui.*
 import std.time.MonoTime
-
-/**
- * Host tests also select os.android, but only the Android target has Java interop.
- */
-@When[os == "Linux"]
 import java.lang.*
 
 private const ID_PLAY = 1i32
@@ -26,7 +21,6 @@ private const NANOS_PER_MILLISECOND = 1_000_000
 /**
  * Owns navigation, gestures and the session. Uses Android widgets and Canvas directly.
  */
-@When[os == "Linux"]
 @Java
 public class GameView <: FrameLayout & Runnable & View_OnClickListener {
     private let options: SharedPreferences

@@ -1,4 +1,5 @@
-features {os.android}
+@NonProduct
+features {user.tetris.android}
 package tetris.ui
 
 import tetris.game.*

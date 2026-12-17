@@ -1,17 +1,14 @@
-features {os.android}
+features {user.tetris.android, os.android}
 package tetris
 
 import tetris.game.*
 import tetris.ui.*
-@When[os == "Linux"]
 import java.lang.*
 
-@When[os == "Linux"]
 private struct TileImage {
     TileImage(let bitmap: Bitmap) {}
 }
 
-@When[os == "Linux"]
 class GamePainter {
     private let ui: AndroidControls
     private let tiles: Array<TileImage>

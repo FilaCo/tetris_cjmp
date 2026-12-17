@@ -1,8 +1,7 @@
-features {os.android}
-package tetris
+features {user.tetris.android, os.android}
+package tetris.ui
 
 import tetris.game.*
-import tetris.ui.*
 import std.unittest.*
 import std.unittest.testmacro.*
 

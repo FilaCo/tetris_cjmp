@@ -1,13 +1,10 @@
-features {os.android}
+features {user.tetris.android, os.android}
 package tetris
 
-@When[os == "Linux"]
 import java.lang.*
 import tetris.ui.*
-@When[os == "Linux"]
 import tetris.ui.StringBuilder as JavaStringBuilder
 
-@When[os == "Linux"]
 func caption(value: String): CharSequence {
     JavaStringBuilder(JString(value))
 }
@@ -26,7 +23,6 @@ let LILAC = argb(0xffc9b6e9)
 let PEACH = argb(0xfff5c98f)
 let SHADE = argb(0xb8211a33)
 
-@When[os == "Linux"]
 class AndroidControls {
     let context: Context
     let density: Float32

@@ -17,7 +17,8 @@ private func readTemplate(path: String) {
 private func generateManifest() {
     let android = TARGET == "aarch64-linux-android24"
     let format = if (android) { "dynamic" } else { "static" }
-    var manifest = readTemplate("cjpm.toml.in")
+    let androidSource = if (android) { "java" } else { "test" }
+    var manifest = readTemplate("cjpm.toml.in").replace("@ANDROID_SOURCE@", androidSource)
     if (!TARGET.isEmpty()) {
         let ffi = if (android) { "java" } else { "objc" }
         var options = if (android) {
@@ -44,8 +45,7 @@ main(args: Array<String>): Int64 {
         case "pre-build" | "pre-test" | "pre-bench" =>
             generateManifest()
             if (TARGET.isEmpty()) {
-                // Android host tests run without the Java interop libraries.
-                return execute("bash", ["-c", "rm -f tetris/src/android/ui/generated_*.cj"])
+                return 0
             }
             let platform = if (TARGET == "aarch64-linux-android24") { "android" } else { "ios" }
             execute("bash", ["tetris/scripts/" + platform + "-bindings.sh", TARGET])

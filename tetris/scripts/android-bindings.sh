@@ -28,7 +28,7 @@ generate_bindings() (
     fi
 
     local dest
-    dest="$WORKSPACE_ROOT/tetris/src/android/ui"
+    dest="$WORKSPACE_ROOT/tetris/src/android/java/ui"
     local staging
     local -a binding_classes
     binding_classes=(
@@ -62,7 +62,7 @@ generate_bindings() (
     mkdir -p "$dest"
     rm -f "$dest"/generated_*.cj
     for source in "$staging/tetris/ui/src/"*.cj; do
-        { echo 'features {os.android}'; cat "$source"; } > "$dest/generated_${source##*/}"
+        { echo 'features {user.tetris.android, os.android}'; cat "$source"; } > "$dest/generated_${source##*/}"
     done
 )
 
