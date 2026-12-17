@@ -2,8 +2,9 @@ features {os.android}
 package tetris
 
 import java.lang.*
+import tetris.binding.*
 import tetris.ui.*
-import tetris.ui.StringBuilder as JavaStringBuilder
+import tetris.binding.StringBuilder as JavaStringBuilder
 
 private const MENU_FADE_MS = 160i64
 private const OPAQUE_ALPHA = 255.0
@@ -35,8 +36,8 @@ class AndroidControls {
     }
 
     func control(card: LinearLayout, value: String, color: Int32, listener: View_OnClickListener, id: Int32) {
-        let params = LinearLayout_LayoutParams(-1, dp(54))
-        params.topMargin = dp(14)
+        let params = LinearLayout_LayoutParams(-1, dp(ScrollMenuLayout.buttonHeight))
+        params.topMargin = dp(ScrollMenuLayout.buttonGap)
         card.addView(button(value, color, listener, id), params)
     }
 
@@ -76,12 +77,12 @@ class AndroidControls {
         let title = LinearLayout(context)
         title.setGravity(Gravity.CENTER)
         title.setContentDescription(caption("Tetris"))
-        title.setPadding(0, 0, 0, dp(52))
+        title.setPadding(0, 0, 0, dp(ScrollMenuLayout.logoGap))
         card.addView(title)
         for ((char, rgb) in LOGO) {
             let letter = TextView(context)
             letter.setTypeface(font)
-            letter.setTextSize(0, min(Float32(dp(74)), Float32(metrics.widthPixels) / 5.2))
+            letter.setTextSize(0, Float32(logoSize(Float64(metrics.widthPixels), limit: Float64(dp(74)))))
             letter.setShadowLayer(Float32(dp(1)), 0.0, Float32(dp(4)), 0x42000000)
             letter.setTextColor(color(rgb))
             letter.setText(caption(char))

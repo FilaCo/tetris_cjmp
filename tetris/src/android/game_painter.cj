@@ -2,6 +2,7 @@ features {os.android}
 package tetris
 
 import tetris.game.*
+import tetris.binding.*
 import tetris.ui.*
 import java.lang.*
 
@@ -33,7 +34,7 @@ class GamePainter {
         clip.addRoundRect(0.0, 0.0, fw, fh, px(FIELD_RADIUS), px(FIELD_RADIUS), Path_Direction.CW)
     }
 
-    func draw(c: Canvas, game: GameSession, screen: MenuState) {
+    func draw(c: Canvas, state: ViewState, screen: MenuState) {
         match (screen) {
             case Title =>
                 brush.setAlpha(Int32(TITLE_ALPHA * 255.0 + 0.5))
@@ -52,17 +53,13 @@ class GamePainter {
         let fh = px(board.height)
 
         text(c, SCORE_LABEL, layout.scoreCaption, 14.0, LILAC)
-        text(c, game.score.toString(), layout.score, 26.0, CREAM)
+        text(c, state.scoreText, layout.score, 26.0, CREAM)
         text(c, NEXT_LABEL, layout.nextCaption, 14.0, LILAC)
         for (i in 0..PREVIEW_COUNT) {
             let area = layout.preview(i)
             box(c, area, PREVIEW_RADIUS, PANEL)
-            let (kind, mask) = game.preview(i)
-            unpackTiles(mask, into: offsets)
-            let center = previewCenter(offsets)
-            for (p in offsets) {
-                image(c, previewTile(area, p, center), kind)
-            }
+            let preview = state.previews[i]
+            preview.draw(area) { _, frame => image(c, frame, preview.kind) }
         }
 
         box(c, layout.rim, RIM_RADIUS, PANEL)
@@ -76,7 +73,7 @@ class GamePainter {
             { l, t, r, b => c.drawRect(l, t, r, b, grid) },
             { l, t, r, b, kind, flash => tile(c, l, t, r, b, kind, flash: flash) }
         )
-        renderer.draw(canvas, game, Int32(fw + 0.5), Int32(fh + 0.5), ui.density)
+        state.board.drawPixels(canvas, Int32(fw + 0.5), Int32(fh + 0.5), ui.density)
         c.restore()
     }
 
@@ -84,8 +81,6 @@ class GamePainter {
     private let brush = Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG)
     private let rect = RectF()
     private let clip = Path()
-    private let renderer = BoardRenderer()
-    private let offsets = Array<Int64>(TILES_PER_PIECE, repeat: 0)
     private var title = TitleLayout(0.0, 0.0)
     private let grid = Paint(Paint.ANTI_ALIAS_FLAG)
 

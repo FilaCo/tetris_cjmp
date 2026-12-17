@@ -15,11 +15,11 @@ private let canvas = BoardCanvas(
     }
 )
 
-func paintBoard(layout: BoardLayout, rect: CGRect, board: Array<UInt32>, highlighted: UInt32, skyline: UInt32) {
+func paintBoard(layout: BoardLayout, rect: CGRect, board: BoardRenderer) {
     fillRect(rect, Theme.field)
     Theme.grid.setFill()
     let dirty = BoardRect(rect.origin.x, rect.origin.y, rect.size.width, rect.size.height)
-    drawBoard(canvas, layout, dirty, board, highlighted, skyline)
+    board.draw(canvas, layout, dirty)
 }
 
 private func fillRect(rect: CGRect, color: UIColor) {

@@ -111,6 +111,7 @@ public class TetrisUIView <: UIView {
     }
 
     private let model = GameViewModel(settings: loadControls())
+    private let state: ViewState
     private var timer: ?NSTimer = None
     private var deactivation: ?ObjCId = None
 
@@ -122,6 +123,7 @@ public class TetrisUIView <: UIView {
 
     private TetrisUIView(frame: CGRect, private let hud!: GameHUD, private let menu!: GameMenu) {
         super(frame)
+        state = ViewState(board: hud.board.renderer)
         backgroundColor = Theme.plum
         addSubview(hud)
         addSubview(menu)
@@ -146,44 +148,33 @@ public class TetrisUIView <: UIView {
         render(model.send(action))
     }
 
-    private func scheduleStep(): Unit {
+    private func cancelStep(): Unit {
         timer?.invalidate()
         timer = None
         timerKeepAlive = None
-        if (let Some(remaining) <- model.game.nextStep) {
-            let seconds = Float64(remaining.toNanoseconds()) / 1.0e9
-            let block = ObjCBlock({ _: NSTimer => render(model.tick()) })
-            timerKeepAlive = block
-            timer = NSTimer.scheduledTimerWithTimeIntervalRepeatsBlock(seconds, false, block)
-        }
+    }
+
+    private func startStep(remaining: Duration): Unit {
+        let seconds = Float64(remaining.toNanoseconds()) / 1.0e9
+        let block = ObjCBlock({ _: NSTimer => render(model.tick()) })
+        timerKeepAlive = block
+        timer = NSTimer.scheduledTimerWithTimeIntervalRepeatsBlock(seconds, false, block)
     }
 
     private func render(update: ViewUpdate): Unit {
-        match (update) {
-            case Unchanged => return
-            case BoardOnly =>
-                hud.board.refreshBoard(model.game)
-                return
-            case TimerOnly =>
-                scheduleStep()
-                return
-            case SettingsChanged =>
-                let settings = model.settings
-                let defaults = NSUserDefaults.standardUserDefaults
-                defaults.setBoolForKey(settings.fullCell, dragKey)
-                defaults.setIntegerForKey(encodeFlickMode(settings.flickMode), flickKey)
-                if (let Some(content) <- menuContent(model.screen, settings, model.game.score)) {
-                    menu.updateLabels(content)
-                }
-                return
-            case SessionChanged =>
-                scheduleStep()
-                hud.board.refreshBoard(model.game)
-                hud.update(model.game)
-                if (let Playing <- model.screen && menu.hidden) { return }
-            case MenuChanged => ()
+        let changes = state.apply(update, model, cancelStep, startStep)
+        if (changes.board) { hud.board.refreshBoard() }
+        if (changes.hud) { hud.update(state) }
+        if (changes.settings) {
+            let settings = model.settings
+            let defaults = NSUserDefaults.standardUserDefaults
+            defaults.setBoolForKey(settings.fullCell, dragKey)
+            defaults.setIntegerForKey(encodeFlickMode(settings.flickMode), flickKey)
+            if (let Some(content) <- menuContent(model.screen, settings, model.game.score)) {
+                menu.updateLabels(content)
+            }
         }
-        showMenu()
+        if (changes.menu) { showMenu() }
     }
 
     private func showMenu(): Unit {

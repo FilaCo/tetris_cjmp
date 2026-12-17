@@ -28,7 +28,7 @@ generate_bindings() (
     fi
 
     local dest
-    dest="$WORKSPACE_ROOT/tetris/src/android/ui"
+    dest="$WORKSPACE_ROOT/tetris/src/android/binding"
     local staging
     local -a binding_classes
     binding_classes=(
@@ -54,15 +54,15 @@ generate_bindings() (
     staging=$(mktemp -d "$WORKSPACE_ROOT/target/android-bindings.XXXXXX")
     trap 'rm -rf "$staging"' EXIT
 
-    java -Dpackage.mode=true -Dpackage.name=tetris.ui -Dgen.closure.depth=0 \
+    java -Dpackage.mode=true -Dpackage.name=tetris.binding -Dgen.closure.depth=0 \
         -jar "$CANGJIE_HOME/tools/bin/java-mirror-gen.jar" \
         --boot-class-path "$android_jar" --class-path "$android_jar" \
         -d "$staging" "${binding_classes[@]}"
 
     mkdir -p "$dest"
-    rm -f "$dest"/generated_*.cj
-    for source in "$staging/tetris/ui/src/"*.cj; do
-        { echo 'features {os.android}'; cat "$source"; } > "$dest/generated_${source##*/}"
+    rm -f "$dest"/*.cj
+    for source in "$staging/tetris/binding/src/"*.cj; do
+        { echo 'features {os.android}'; cat "$source"; } > "$dest/${source##*/}"
     done
 )
 

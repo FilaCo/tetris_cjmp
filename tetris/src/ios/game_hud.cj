@@ -53,14 +53,11 @@ class GameHUD <: UIView {
     let board = GameBoardView()
     let pause = GameButton("", Theme.peach)
 
-    func update(game: GameSession) {
-        if (game.score != points) {
-            points = game.score
-            score.text = NSString(points.toString())
-        }
+    func update(state: ViewState) {
+        if (state.scoreChanged) { score.text = NSString(state.scoreText) }
         for (index in 0..PREVIEW_COUNT) {
-            let (kind, mask) = game.preview(index)
-            pieces[index].update(kind, mask)
+            let preview = state.previews[index]
+            if (preview.changed) { pieces[index].update(preview) }
         }
     }
 
@@ -69,7 +66,6 @@ class GameHUD <: UIView {
     private let next = label(NEXT_LABEL, 14.0, color: Theme.lilac)
     private let rim = UIView()
     private let pieces = Array(PREVIEW_COUNT, { index => PiecePreview(index) })
-    private var points = 0
 }
 
 /**
@@ -82,10 +78,9 @@ private class PiecePreview <: UIView {
      */
     public override func layoutSubviews(): Unit {
         super.layoutSubviews()
-        if (mask == 0) { return }
         let area = BoardRect(0.0, 0.0, bounds.size.width, bounds.size.height)
-        for (index in 0..tiles.size) {
-            tiles[index].layer.frame = cgRect(previewTile(area, offsets[index], shapeCenter))
+        preview?.draw(area) { index, frame =>
+            tiles[index].layer.frame = cgRect(frame)
         }
     }
 
@@ -100,12 +95,9 @@ private class PiecePreview <: UIView {
         }
     }
 
-    func update(kind: CellKind, shape: UInt16) {
-        // Each spawn mask identifies a distinct piece.
-        if (shape == mask) { return }
-        mask = shape
-        unpackTiles(mask, into: offsets)
-        shapeCenter = previewCenter(offsets)
+    func update(piece: Preview) {
+        preview = piece
+        let kind = piece.kind
         let name = PIECE_NAMES[tileIndex(kind)]
         accessibilityLabel = NSString("Piece ${position}, ${name}")
         let image = tileFor(kind)
@@ -118,7 +110,5 @@ private class PiecePreview <: UIView {
 
     private let position: Int64
     private let tiles = Array(TILES_PER_PIECE, { _ => UIImageView(tileFor(CellKind.O)) })
-    private let offsets = Array(TILES_PER_PIECE, repeat: 0)
-    private var shapeCenter = (0.0, 0.0)
-    private var mask = 0u16
+    private var preview: ?Preview = None
 }

@@ -2,6 +2,7 @@ features {os.android}
 package tetris
 
 import tetris.game.*
+import tetris.binding.*
 import tetris.ui.*
 import java.lang.*
 
@@ -58,7 +59,6 @@ public class GameView <: FrameLayout & Runnable & View_OnClickListener {
      */
     public override func onDetachedFromWindow(): Unit {
         render(model.send(PauseGame))
-        removeCallbacks(this)
         super.onDetachedFromWindow()
     }
 
@@ -109,7 +109,7 @@ public class GameView <: FrameLayout & Runnable & View_OnClickListener {
      * Paints the current screen behind the native controls.
      */
     public override func onDraw(target: ?Canvas): Unit {
-        painter.draw(target ?? return, model.game, model.screen)
+        painter.draw(target ?? return, state, model.screen)
     }
 
     /**
@@ -129,32 +129,30 @@ public class GameView <: FrameLayout & Runnable & View_OnClickListener {
     private let menu = AndroidMenu()
     private let painter: GamePainter
     private let model: GameViewModel
+    private let state = ViewState()
     private var pauseButtonVisible = false
 
-    private func render(update: ViewUpdate) {
-        match (update) {
-            case Unchanged => ()
-            case BoardOnly => invalidate()
-            case TimerOnly => scheduleStep()
-            case SessionChanged | MenuChanged => refresh()
-            case SettingsChanged =>
-                let editor = options.edit().getOrThrow()
-                editor.putBoolean(JString("fullCellDrag"), model.settings.fullCell)
-                editor.putLong(JString("flickMode"), encodeFlickMode(model.settings.flickMode))
-                editor.apply()
-                refresh()
-        }
+    private func cancelStep(): Unit {
+        removeCallbacks(this)
     }
 
-    private func scheduleStep() {
-        removeCallbacks(this)
-        if (let Some(delay) <- model.game.nextStep) {
-            postDelayed(this, (delay.toNanoseconds() + NANOS_PER_MILLISECOND - 1) / NANOS_PER_MILLISECOND)
+    private func startStep(delay: Duration): Unit {
+        postDelayed(this, (delay.toNanoseconds() + NANOS_PER_MILLISECOND - 1) / NANOS_PER_MILLISECOND)
+    }
+
+    private func render(update: ViewUpdate) {
+        let changes = state.apply(update, model, cancelStep, startStep)
+        if (changes.settings) {
+            let editor = options.edit().getOrThrow()
+            editor.putBoolean(JString("fullCellDrag"), model.settings.fullCell)
+            editor.putLong(JString("flickMode"), encodeFlickMode(model.settings.flickMode))
+            editor.apply()
         }
+        if (changes.menu || changes.settings) { refresh() }
+        else if (changes.board) { invalidate() }
     }
 
     private func refresh() {
-        scheduleStep()
         if (let Playing <- model.screen) {
             if (!pauseButtonVisible) {
                 pauseButtonVisible = true
@@ -182,8 +180,10 @@ public class GameView <: FrameLayout & Runnable & View_OnClickListener {
             child.setX(Float32(pause.x) * ui.density)
             child.setY(Float32(pause.y) * ui.density)
         } else {
-            let inset = max(ui.dp(16), (getWidth() - ui.dp(344)) / 2)
-            child.setPadding(inset, ui.dp(16), inset, ui.dp(16))
+            let scale = Float64(ui.density)
+            let inset = Int32(ScrollMenuLayout.inset(Float64(getWidth()) / scale) * scale + 0.5)
+            let margin = ui.dp(ScrollMenuLayout.margin)
+            child.setPadding(inset, margin, inset, margin)
         }
     }
 }

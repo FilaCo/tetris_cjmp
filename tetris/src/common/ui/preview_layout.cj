@@ -2,6 +2,8 @@
 features {}
 package tetris.ui
 
+import tetris.game.CellKind
+
 /**
  * Number of offsets occupied by one preview.
  */
@@ -44,4 +46,33 @@ protected func previewTile(area: BoardRect, offset: Int64, center: (Float64, Flo
     let cell = area.width / 5.0
     BoardRect(area.x + area.width / 2.0 + (Float64(offset % 4) - center[0]) * cell,
         area.y + area.height / 2.0 + (Float64(offset / 4) - center[1]) * cell, cell, cell)
+}
+
+/**
+ * Cache occupied cells until the preview changes. Layout can run at any size.
+ */
+protected class Preview {
+    protected var kind = CellKind.Empty
+    protected var changed = false
+
+    func update(piece: CellKind, shape: UInt16) {
+        // Each spawn mask identifies a distinct piece.
+        changed = mask != shape
+        if (!changed) { return }
+        kind = piece
+        mask = shape
+        unpackTiles(mask, into: offsets)
+        center = previewCenter(offsets)
+    }
+
+    protected func draw(area: BoardRect, tile: (Int64, BoardRect) -> Unit) {
+        if (mask == 0) { return }
+        for (i in 0..offsets.size) {
+            tile(i, previewTile(area, offsets[i], center))
+        }
+    }
+
+    private let offsets = Array(TILES_PER_PIECE, repeat: 0)
+    private var center = (0.0, 0.0)
+    private var mask = 0u16
 }

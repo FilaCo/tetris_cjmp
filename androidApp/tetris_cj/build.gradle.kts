@@ -112,7 +112,7 @@ androidComponents {
 
         inputs.files(rootProject.fileTree("../tetris/src") {
             include("common/**", "android/**")
-            exclude("android/ui/generated_*.cj")
+            exclude("android/binding/**")
         })
         inputs.files(listOf("cjpm.toml", "build.cj", "scripts/utils.sh",
             "tetris/cjpm.toml.in", "tetris/mobile.toml.in").map { workingDir.resolve(it) })

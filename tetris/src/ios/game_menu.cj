@@ -33,46 +33,18 @@ class GameMenu <: UIView {
     public override func layoutSubviews(): Unit {
         super.layoutSubviews()
         let safe = safeArea(this)
-        let w = safe.size.width
-        let h = safe.size.height
-        let mid = safe.origin.y + h / 2.0
-        let width = min(340.0, max(0.0, w - 40.0))
-        let button = width - 48.0
-        let x = safe.origin.x + (w - button) / 2.0
-
+        let area = BoardRect(safe.origin.x, safe.origin.y, safe.size.width, safe.size.height)
+        let layout = MenuLayout(area, controls.size, title: card.hidden, hasDetail: !detail.hidden)
         if (card.hidden) {
             backdrop.layout(bounds)
-            logo.layout(safe, midY: mid - min(112.0, h * 0.16))
-            let gap = min(74.0, h / 6.0)
-            let size = min(58.0, gap - 8.0)
-            for (i in 0..controls.size) {
-                controls[i].layer.frame = box(x: x, y: mid + gap * Float64(i), width: button, height: size)
-            }
-            return
-        }
-
-        let helpVisible = controls.size == 1 && !detail.hidden
-        let height = if (controls.size > 3) { min(368.0, h) } else if (helpVisible) { 394.0 } else { 320.0 }
-        card.layer.frame = box(x: x - 24.0, y: mid - height / 2.0, width: width, height: height)
-        title.layer.frame = box(x: 20.0, y: 22.0, width: width - 40.0, height: 46.0)
-        if (controls.isEmpty()) { return }
-        if (detail.hidden) {
-            let spacing = (height - 92.0) / Float64(controls.size)
-            for (i in 0..controls.size) {
-                controls[i].layer.frame = box(x: 24.0, y: 80.0 + Float64(i) * spacing,
-                    width: button, height: min(52.0, spacing - 10.0))
-            }
-            return
-        }
-
-        detail.layer.frame = if (helpVisible) {
-            box(x: 16.0, y: 74.0, width: width - 32.0, height: height - 172.0)
+            logo.layout(safe, midY: layout.logoY)
         } else {
-            box(x: 16.0, y: 86.0, width: width - 32.0, height: 52.0)
+            card.layer.frame = cgRect(layout.card)
+            title.layer.frame = cgRect(layout.heading)
+            if (!detail.hidden) { detail.layer.frame = cgRect(layout.detail) }
         }
         for (i in 0..controls.size) {
-            let y = height - 80.0 - 70.0 * Float64(controls.size - 1 - i)
-            controls[i].layer.frame = box(x: 24.0, y: y, width: button, height: 52.0)
+            controls[i].layer.frame = cgRect(layout.buttons[i])
         }
     }
 
@@ -132,7 +104,7 @@ private class GameLogo <: UIView {
     public init() { this(makeLetters()) }
 
     func layout(area: CGRect, midY!: Float64) {
-        let font = gameFont(min(112.0, area.size.width / 5.2))
+        let font = gameFont(logoSize(area.size.width, limit: 112.0))
         var width = 0.0
         var height = 0.0
         for (letter in letters) {

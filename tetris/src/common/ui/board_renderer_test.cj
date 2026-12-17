@@ -31,7 +31,9 @@ private class BoardRendererTest {
         )
 
         // act
-        BoardRenderer().draw(canvas, session, 300, 606, 3.0f32)
+        let renderer = BoardRenderer()
+        renderer.capture(session)
+        renderer.drawPixels(canvas, 300, 606, 3.0f32)
 
         // assert
         @Expect(WIDTH - 1, verticalLines)
@@ -46,14 +48,41 @@ private class BoardRendererTest {
         let canvas = pixelCanvas({ _, _, _, _ => }, { _, _, _, _, _, _ => tileCount++ })
 
         // act
-        renderer.draw(canvas, session, 300, 606, 1.0f32)
+        renderer.capture(session)
+        renderer.drawPixels(canvas, 300, 606, 1.0f32)
         let emptyCount = tileCount
         session.newGame()
         session.apply(SoftDrop)
-        renderer.draw(canvas, session, 300, 606, 1.0f32)
+        renderer.capture(session)
+        renderer.drawPixels(canvas, 300, 606, 1.0f32)
 
         // assert
         @Expect(0, emptyCount)
         @Expect(TILES_PER_PIECE, tileCount - emptyCount)
     }
+
+    @TestCase
+    private func onlyReportsDifferencesFromTheLastCapture() {
+        // arrange
+        let renderer = BoardRenderer()
+        let session = GameSession()
+        session.newGame()
+        // Move every spawn shape clear of the separately invalidated skyline.
+        for (_ in 0..3) {
+            session.apply(SoftDrop)
+        }
+
+        // act
+        renderer.capture(session)
+        renderer.changes { _, _, width => changedCells += width }
+        let first = changedCells
+        renderer.capture(session)
+        renderer.changes { _, _, width => changedCells += width }
+
+        // assert
+        @Expect(TILES_PER_PIECE, first)
+        @Expect(first, changedCells)
+    }
+
+    private var changedCells = 0
 }

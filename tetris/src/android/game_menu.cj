@@ -1,6 +1,7 @@
 features {os.android}
 package tetris
 
+import tetris.binding.*
 import tetris.ui.*
 
 /**
