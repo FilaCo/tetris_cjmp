@@ -21,11 +21,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import tetris.GameBoardView
-import tetris.GameView
-import tetris.PiecePreviewView
+import tetris.PiecePreview
+import tetris.TetrisView
 
 @RunWith(AndroidJUnit4::class)
-class GameViewTest {
+class TetrisViewTest {
     @Test
     fun boardAndPreviewsSurvivePause() {
         ActivityScenario.launch(MainActivity::class.java).use {
@@ -34,11 +34,11 @@ class GameViewTest {
             onView(withText("0")).check(matches(isDisplayed()))
             onView(withText("NEXT")).check(matches(isDisplayed()))
             val views = mutableListOf<View>()
-            onView(isAssignableFrom(GameView::class.java)).check { view, error ->
+            onView(isAssignableFrom(TetrisView::class.java)).check { view, error ->
                 if (error != null) throw error
-                val children = (view as GameView).descendants.toList()
+                val children = (view as TetrisView).descendants.toList()
                 views.add(children.filterIsInstance<GameBoardView>().single())
-                val previews = children.filterIsInstance<PiecePreviewView>()
+                val previews = children.filterIsInstance<PiecePreview>()
                 assertEquals(3, previews.size)
                 previews.forEachIndexed { index, preview ->
                     val description = preview.contentDescription.toString()
@@ -101,7 +101,7 @@ class GameViewTest {
             onView(withText("PLAY")).perform(click())
 
             // act
-            onView(isAssignableFrom(GameView::class.java)).perform(click(), swipeLeft(), swipeDown())
+            onView(isAssignableFrom(TetrisView::class.java)).perform(click(), swipeLeft(), swipeDown())
             onView(withContentDescription("Pause")).perform(click())
 
             // assert

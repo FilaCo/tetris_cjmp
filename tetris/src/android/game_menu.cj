@@ -7,7 +7,7 @@ import tetris.ui.*
 /**
  * Android IDs identify positions in the currently displayed menu.
  */
-class AndroidMenu {
+class GameMenu {
     func action(id: Int32): ?MenuAction {
         let index = Int64(id - firstId)
         if (index < 0 || index >= buttons.size) { return None }
