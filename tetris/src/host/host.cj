@@ -11,37 +11,29 @@ class GameHUD {
 }
 
 specific class HudView {
-    static func create(view: GameHUD) {
-        let adapter = HudView()
-        adapter.boundHud = view
-        adapter
-    }
+    static func create(view: GameHUD) { HudView(view) }
 
     prop hud: GameHUD { get() { boundHud.getOrThrow() } }
 
     specific func showScore(text: String): Unit { hud.score = text }
 
-    private var boundHud: ?GameHUD
+    private HudView(private let boundHud: ?GameHUD) {}
 
-    private specific init() { boundHud = None }
+    private specific init() { this(None) }
 }
 
 specific class BoardView {
-    specific init(parent: HudView) { hud = parent.hud }
+    specific init(parent: HudView) { this(parent.hud) }
 
     specific func redraw(): Unit { hud.redraws++ }
 
-    private let hud: GameHUD
+    private BoardView(private let hud: GameHUD) {}
 }
 
 specific class PreviewView {
-    specific init(parent: HudView, index: Int64) {
-        hud = parent.hud
-        position = index
-    }
+    specific init(parent: HudView, index: Int64) { this(parent.hud, index) }
 
     specific func show(piece: Preview, label: String): Unit { hud.captions[position] = label }
 
-    private let hud: GameHUD
-    private let position: Int64
+    private PreviewView(private let hud: GameHUD, private let position: Int64) {}
 }

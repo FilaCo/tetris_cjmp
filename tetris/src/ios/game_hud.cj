@@ -109,33 +109,29 @@ class PiecePreview <: UIView {
 }
 
 specific class HudView {
-    static func create(view: GameHUD) {
-        let adapter = HudView()
-        adapter.boundHud = view
-        adapter
-    }
+    static func create(view: GameHUD) { HudView(view) }
 
     prop hud: GameHUD { get() { boundHud.getOrThrow() } }
 
     specific func showScore(text: String): Unit { hud.showScore(text) }
 
-    private var boundHud: ?GameHUD
+    private HudView(private let boundHud: ?GameHUD) {}
 
-    private specific init() { boundHud = None }
+    private specific init() { this(None) }
 }
 
 specific class BoardView {
-    specific init(parent: HudView) { view = parent.hud.board }
+    specific init(parent: HudView) { this(parent.hud.board) }
 
     specific func redraw(): Unit { view.refreshBoard() }
 
-    private let view: GameBoardView
+    private BoardView(private let view: GameBoardView) {}
 }
 
 specific class PreviewView {
-    specific init(parent: HudView, index: Int64) { view = parent.hud.previewAt(index) }
+    specific init(parent: HudView, index: Int64) { this(parent.hud.previewAt(index)) }
 
     specific func show(piece: Preview, label: String): Unit { view.update(piece, label) }
 
-    private let view: PiecePreview
+    private PreviewView(private let view: PiecePreview) {}
 }

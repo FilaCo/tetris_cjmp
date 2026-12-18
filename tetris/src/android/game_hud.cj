@@ -57,32 +57,28 @@ public class PiecePreview <: View {
 }
 
 specific class HudView {
-    static func create(view: GameHUD) {
-        let adapter = HudView()
-        adapter.boundHud = view
-        adapter
-    }
+    static func create(view: GameHUD) { HudView(view) }
 
     prop hud: GameHUD { get() { boundHud.getOrThrow() } }
 
     specific func showScore(text: String): Unit { hud.showScore(text) }
 
-    private var boundHud: ?GameHUD
+    private HudView(private let boundHud: ?GameHUD) {}
 
-    private specific init() { boundHud = None }
+    private specific init() { this(None) }
 }
 
 specific class BoardView {
-    specific init(parent: HudView) { view = parent.hud.board }
+    specific init(parent: HudView) { this(parent.hud.board) }
 
     specific func redraw(): Unit { view.invalidate() }
 
-    private let view: GameBoardView
+    private BoardView(private let view: GameBoardView) {}
 }
 
 specific class PreviewView {
     specific init(parent: HudView, index: Int64) {
-        view = parent.hud.previewAt(index)
+        this(parent.hud.previewAt(index))
     }
 
     specific func show(piece: Preview, label: String): Unit {
@@ -91,16 +87,15 @@ specific class PreviewView {
         view.invalidate()
     }
 
-    private let view: PiecePreview
+    private PreviewView(private let view: PiecePreview) {}
 }
 
 class GameHUD {
     let root: FrameLayout
     let board: GameBoardView
-    let pause: Button
     var layout: GameLayout
 
-    GameHUD(painter: GamePainter, state: ViewState, pauseButton: Button, private let ui: AndroidControls) {
+    GameHUD(painter: GamePainter, state: ViewState, let pause: Button, private let ui: AndroidControls) {
         layout = GameLayout(0.0, 0.0)
         root = FrameLayout(ui.context)
         rim = View(ui.context)
@@ -118,7 +113,6 @@ class GameHUD {
             piece.setBackground(ui.rounded(color(PANEL), Int32(PREVIEW_RADIUS)))
             PreviewSlot(piece)
         }
-        pause = pauseButton
         root.addView(rim)
         root.addView(board)
         root.addView(scoreCaption)

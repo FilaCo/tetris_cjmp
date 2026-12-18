@@ -25,9 +25,8 @@ common class PreviewView {
 }
 
 class GameDisplay {
-    GameDisplay(private let hud: HudView) {
-        board = BoardView(hud)
-        pieces = Array(PREVIEW_COUNT) { i => PreviewView(hud, i) }
+    init(hud: HudView) {
+        this(hud, BoardView(hud), Array(PREVIEW_COUNT) { i => PreviewView(hud, i) })
     }
 
     func render(changes: ViewChanges, state: ViewState) {
@@ -45,6 +44,9 @@ class GameDisplay {
         }
     }
 
-    private let board: BoardView
-    private let pieces: Array<PreviewView>
+    private GameDisplay(
+        private let hud: HudView,
+        private let board: BoardView,
+        private let pieces: Array<PreviewView>
+    ) {}
 }
