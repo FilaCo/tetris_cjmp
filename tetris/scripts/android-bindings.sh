@@ -16,7 +16,7 @@ copy_interop_libs() {
 
     cp "$cjMods"/java.* "$dest/"
     # Force JNI_OnLoad into libtetris so the loader and the game share one runtime.
-    ld.lld -r --whole-archive "$cjLibs/libjava.internalFFI.a" -o "$dest/java-ffi.o"
+    "$TETRIS_NDK_BIN/ld.lld" -r --whole-archive "$cjLibs/libjava.internalFFI.a" -o "$dest/java-ffi.o"
 }
 
 generate_bindings() (

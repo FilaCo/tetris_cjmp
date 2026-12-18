@@ -18,6 +18,19 @@ Run `cjpm bench --filter 'BoardDrawingBench.*'` to measure shared drawing with a
 
 The common tests do not require a simulator or an Android SDK. Build the native apps separately to check [interop and linking](docs/sdk-issues.md#common-and-specific-source-sets).
 
+## Build on Linux x86-64
+
+Use the Cangjie Android SDK for both targets. The commands below were tested with nightly `1.3.0-alpha.20261203001009`, JDK 17, Android SDK Platform 37.0 and NDK `30.0.16248370`. Set `ANDROID_HOME` or configure `sdk.dir` in `androidApp/local.properties`.
+
+```bash
+source /path/to/cangjie-android/envsetup.sh
+cjpm build
+cjpm test
+(cd androidApp && ./gradlew :app:assembleDebug :app:assembleRelease)
+```
+
+The host build produces shared libraries for the common code. Gradle builds arm64-v8a APKs under `androidApp/app/build/outputs/apk/`. To select the Android compiler independently of the shell, pass `-PcangjieHome=/path/to/cangjie-android` to Gradle.
+
 ## Submit a pull request
 
 Use Conventional Commits, for example `fix: keep the active piece inside the board`. To check messages locally, install Cocogitto and run `git config core.hooksPath .githooks` once per clone.
