@@ -1,0 +1,35 @@
+docs/architecture.md
+  s_7baeb3bfa63050::t_eb771cf37d8fe0 34,43
+docs/adr/0010-specific-views.md
+  s_7baeb3bfa63050::t_eb771cf37d8fe0 13,17
+tetris/src/android/game_hud.cj
+  s_7baeb3bfa63050::t_2d0e01b47edeee 49-61,66,73,82,93,99-100,103,106-108,111,121
+tetris/src/android/tetris_view.cj
+  s_7baeb3bfa63050::t_9fcf6f518d11ca 34-35,141
+tetris/src/common/game_display.cj
+  s_7baeb3bfa63050::t_cc7db7dc63857a 9-10,29
+tetris/src/host/game_display_test.cj
+  s_7baeb3bfa63050::t_307b253ef8b2dc 13-14,24,30-31,40
+tetris/src/host/host.cj
+  s_7baeb3bfa63050::t_b608a871fa6d12 6-8,11-22
+tetris/src/ios/game_hud.cj
+  s_7baeb3bfa63050::t_78441317d7dbeb 105-115
+tetris/src/ios/tetris_ui_view.cj
+  s_7baeb3bfa63050::t_e3985eeec23060 128
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2451eeab4a13016d616620360eeed3eafb842171",
+  "prompts": {},
+  "sessions": {
+    "s_7baeb3bfa63050": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28954-3fcc-75d0-8d95-8e6d4a87816f",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Dmitrii Chizha <chizha.dmitrii@huawei.com>"
+    }
+  }
+}
