@@ -24,7 +24,7 @@ On Cangjie 1.3.0-alpha.20261206001009 CJPM validates `output-type` before expand
 
 In [CJPM 1.3.0-alpha.12](https://github.com/cangjielanguage/cangjie_tools/blob/967ee19f23d0f8ae3fbf8cd3098a9bdcada95198/cjpm/src/implement/dep_model.cj#L288-L305), only standalone builds check `combine-all-deps`. For [iOS module LTO](https://github.com/cangjielanguage/cangjie_tools/blob/967ee19f23d0f8ae3fbf8cd3098a9bdcada95198/cjpm/src/implement/lto_combine_mode.cj#L191-L225), CJPM appends `--dy-std` after `--static-std` even when the workspace sets `override-compile-option`. The workspace hook passes standard library bitcode explicitly. The combined archive includes the game logic and UI.
 
-Mock instrumentation produced duplicate export IDs when host tests selected several source sets. The host now compiles only `common` with the SDK defaults. The tests inject a `PieceSource` or recording drawing callbacks.
+Mock instrumentation produced duplicate export IDs when host tests selected several source sets. The [host product](adr/0010-specific-views.md) stages tests with the current OS feature so CJPM discovers them. The tests inject a `PieceSource` or recording drawing callbacks.
 
 The compiler rejects `const` constructors for `PieceKind` and `ActivePiece` when loading the common source set. It also fails to resolve range iterators inside the generic game class. The constructors use runtime initialization and the game stores a `PieceSource` directly.
 

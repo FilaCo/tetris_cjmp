@@ -34,10 +34,10 @@ link-option = "-ltetris.ui -ltetris.game"
 [target.aarch64-apple-darwin.release]
 compile-option = "-O2"
 
-# CJPM omits the transitive game dependency when linking UI test executables.
-# Adding it to the Linux target would also make the game library link itself.
+# CJPM omits imported packages when linking host tests and benchmarks.
+# Keep these flags off the Linux target to avoid linking libraries against themselves.
 [profile.test.build]
-compile-option = "-ltetris.game"
+compile-option = "-ltetris.ui -ltetris.game"
 
 [profile.bench.build]
-compile-option = "-ltetris.game"
+compile-option = "-ltetris.ui -ltetris.game"

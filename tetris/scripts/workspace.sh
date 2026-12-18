@@ -35,7 +35,22 @@ esac
 case "$event" in
     pre-build|pre-test|pre-bench)
         sed "s/@FORMAT@/$format/g" tetris/cjpm.toml.in > tetris/cjpm.toml
-        if [[ $platform != host ]]; then
+        if [[ $platform == host ]]; then
+            os=$(uname -s | tr '[:upper:]' '[:lower:]')
+            sed "s/@OS@/$os/g" tetris/host.toml.in >> tetris/cjpm.toml
+            # CJPM discovers tests only in the selected product.
+            host=tetris/target/host
+            mkdir -p "$host"/{game,ui}
+            find "$host" -type f -name '*.cj' -delete
+            for pkg in game ui; do
+                printf "features {os.%s}\npackage tetris.%s\n" "$os" "$pkg" > "$host/$pkg/$pkg.cj"
+            done
+            shopt -s nullglob
+            for file in tetris/src/host/*.cj tetris/src/common/{,game/,ui/}*_test.cj; do
+                path=${file#tetris/src/*/}
+                sed -e '/^@NonProduct$/d' -e "s/^features {}/features {os.$os}/" "$file" > "$host/$path"
+            done
+        else
             sed -e "s/@FORMAT@/$format/g" -e "s/@TARGET@/$target/g" \
                 -e "s/@FFI@/$ffi/g" -e "s|@OPTIONS@|$options|g" \
                 tetris/mobile.toml.in >> tetris/cjpm.toml

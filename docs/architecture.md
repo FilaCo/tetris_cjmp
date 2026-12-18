@@ -12,14 +12,14 @@ CJPM maps subdirectories to packages. Each selected product needs a package head
 
 ## Building the UI
 
-Xcode and Gradle run `cjpm build -m tetris --target <triple>` from the workspace root. The [workspace hook](../build.cj) passes the event and target to [workspace.sh](../tetris/scripts/workspace.sh), which generates `tetris/cjpm.toml` from the [base template](../tetris/cjpm.toml.in) and adds [mobile settings](../tetris/mobile.toml.in) for native builds. It generates bindings in the selected source set. Host builds and tests use the base template alone. The generated manifest is shared, so simultaneous builds can overwrite each other's settings.
+Xcode and Gradle run `cjpm build -m tetris --target <triple>` from the workspace root. The [workspace hook](../build.cj) passes the event and target to [workspace.sh](../tetris/scripts/workspace.sh), which generates `tetris/cjpm.toml` from the [base template](../tetris/cjpm.toml.in) and adds [mobile settings](../tetris/mobile.toml.in) for native builds. It generates bindings in the selected source set. Host builds append the [host product](../tetris/host.toml.in). The generated manifest is shared, so simultaneous builds can overwrite each other's settings.
 
 | Target | Source set | Native build |
 | --- | --- | --- |
 | iOS device and simulator | [ios](../tetris/src/ios/) | Compiles native views with generated Foundation bindings. Xcode links the bundled static archive into TetrisKit. |
 | Android arm64 | [android](../tetris/src/android/) | Adds generated Java bindings. Debug and Release share one Gradle task that builds `libtetris.so`. The app packages the runtime and standard library dependencies as shared libraries. |
 
-On the host, CJPM treats `common` as the only product. The mobile template adds `os.ios` and `os.android` so CJPM can select the native product for the target. Shared files carry `@NonProduct` for mobile compilation. See [ADR 0009](adr/0009-common-tests.md).
+On Linux and macOS the hook stages the [host adapters](../tetris/src/host/) and copies of the common tests under `tetris/target/host` with the current OS feature. Edit the sources under `src` because each build regenerates the staged files. The mobile template adds `os.ios` and `os.android` so CJPM can select the native product for the target. Shared files carry `@NonProduct` for mobile compilation. See [ADR 0010](adr/0010-specific-views.md).
 
 ## How the modules interact
 
@@ -30,6 +30,8 @@ When a menu opens or preferences change, [menuContent](../tetris/src/common/ui/m
 [GameLayout](../tetris/src/common/ui/game_layout.cj) fits the board, rim, score, previews and pause button into the available area. UIKit uses points within the safe area. Android converts pixels to dp before layout and scales the resulting rectangles back to pixels for drawing. The platforms share [preview geometry](../tetris/src/common/ui/preview_layout.cj), [title decorations](../tetris/src/common/ui/title_layout.cj), [colors and dimensions](../tetris/src/common/ui/theme.cj) and [tile names](../tetris/src/common/ui/tile_assets.cj). Each platform loads its own images and fonts.
 
 Each call to the view model that changes the display returns a synchronous `ViewUpdate`. A move or turn normally redraws only the board. A drop or elapsed gravity step updates the session display and resets the native one-shot timer using `nextStep`. An early timer callback only reschedules the timer. The model advances the clock before applying a gesture or pausing, so a game that ends during that step shows the result screen. Native views persist preferences when the model reports a settings change.
+
+[GameDisplay](../tetris/src/common/game_display.cj) uses the flags from `ViewState` to request board redraws and send changed scores and previews to native controls. When Java or Objective-C creates the native screen, the screen constructs its `GameHUD`. The HUD creates a single `HudView` from the board, score label and previews. The screen passes `hud.hudView` to `GameDisplay`, so the child adapters reuse the controls attached to that HUD.
 
 To display the result, the UI can call `snapshot` with a reusable buffer. The core fills it with the visible board, including the active piece. The shared [drawBoard](../tetris/src/common/ui/board_drawing.cj) walks the grid, skyline and visible rows. It skips empty cells and clips drawing requests to the dirty region. The native view paints the background and clips to its bounds.
 

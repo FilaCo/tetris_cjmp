@@ -1,0 +1,5 @@
+
+[[source-set]]
+name = "host"
+src-dir = "./target/host"
+features = ["os.@OS@"]

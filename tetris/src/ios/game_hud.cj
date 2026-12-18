@@ -16,6 +16,7 @@ class GameHUD <: UIView {
      */
     public init() {
         super(CGRect())
+        hudView = HudView(board, score, pieces)
         addSubview(caption)
         addSubview(score)
         addSubview(next)
@@ -50,29 +51,35 @@ class GameHUD <: UIView {
         }
     }
 
+    let hudView: HudView
     let board = GameBoardView()
     let pause = GameButton("", Theme.peach)
-
-    func update(state: ViewState) {
-        if (state.scoreChanged) { score.text = NSString(state.scoreText) }
-        for (index in 0..PREVIEW_COUNT) {
-            let preview = state.previews[index]
-            if (preview.changed) { pieces[index].update(preview) }
-        }
-    }
 
     private let caption = label(SCORE_LABEL, 14.0, color: Theme.lilac)
     private let score = label("0", 28.0)
     private let next = label(NEXT_LABEL, 14.0, color: Theme.lilac)
     private let rim = UIView()
-    private let pieces = Array(PREVIEW_COUNT, { index => PiecePreview(index) })
+    private let pieces = Array(PREVIEW_COUNT, { _ => PiecePreview() })
 }
 
 /**
  * The preview uses the same tile artwork and orientation as the board.
  */
 @ObjC
-private class PiecePreview <: UIView {
+class PiecePreview <: UIView {
+    /**
+     * Creates the tiles for one upcoming piece.
+     */
+    public init() {
+        super(CGRect())
+        isAccessibilityElement = true
+        style(this, Theme.panel, PREVIEW_RADIUS)
+        for (tile in tiles) {
+            tile.hidden = true
+            addSubview(tile)
+        }
+    }
+
     /**
      * Centers the current piece in its preview.
      */
@@ -84,23 +91,10 @@ private class PiecePreview <: UIView {
         }
     }
 
-    init(index: Int64) {
-        super(CGRect())
-        position = index + 1
-        isAccessibilityElement = true
-        style(this, Theme.panel, PREVIEW_RADIUS)
-        for (tile in tiles) {
-            tile.hidden = true
-            addSubview(tile)
-        }
-    }
-
-    func update(piece: Preview) {
+    func update(piece: Preview, label: String) {
         preview = piece
-        let kind = piece.kind
-        let name = PIECE_NAMES[tileIndex(kind)]
-        accessibilityLabel = NSString("Piece ${position}, ${name}")
-        let image = tileFor(kind)
+        accessibilityLabel = NSString(label)
+        let image = tileFor(piece.kind)
         for (tile in tiles) {
             tile.image = image
             tile.hidden = false
@@ -108,7 +102,38 @@ private class PiecePreview <: UIView {
         setNeedsLayout()
     }
 
-    private let position: Int64
     private let tiles = Array(TILES_PER_PIECE, { _ => UIImageView(tileFor(CellKind.O)) })
     private var preview: ?Preview = None
+}
+
+specific class HudView {
+    HudView(
+        let board: GameBoardView,
+        private let score: UILabel,
+        private let pieces: Array<PiecePreview>
+    ) {}
+
+    func previewAt(index: Int64) { pieces[index] }
+
+    specific func showScore(text: String): Unit { score.text = NSString(text) }
+
+    private specific init(source: HudView) {
+        this(source.board, source.score, source.pieces)
+    }
+}
+
+specific class BoardView {
+    specific init(parent: HudView) { this(parent.board) }
+
+    specific func redraw(): Unit { view.refreshBoard() }
+
+    private BoardView(private let view: GameBoardView) {}
+}
+
+specific class PreviewView {
+    specific init(parent: HudView, index: Int64) { this(parent.previewAt(index)) }
+
+    specific func show(piece: Preview, label: String): Unit { view.update(piece, label) }
+
+    private PreviewView(private let view: PiecePreview) {}
 }
