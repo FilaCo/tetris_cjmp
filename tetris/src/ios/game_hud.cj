@@ -16,6 +16,7 @@ class GameHUD <: UIView {
      */
     public init() {
         super(CGRect())
+        hudView = HudView(board, score, pieces)
         addSubview(caption)
         addSubview(score)
         addSubview(next)
@@ -50,12 +51,9 @@ class GameHUD <: UIView {
         }
     }
 
+    let hudView: HudView
     let board = GameBoardView()
     let pause = GameButton("", Theme.peach)
-
-    func previewAt(index: Int64) { pieces[index] }
-
-    func showScore(text: String) { score.text = NSString(text) }
 
     private let caption = label(SCORE_LABEL, 14.0, color: Theme.lilac)
     private let score = label("0", 28.0)
@@ -109,19 +107,23 @@ class PiecePreview <: UIView {
 }
 
 specific class HudView {
-    static func create(view: GameHUD) { HudView(view) }
+    HudView(
+        let board: GameBoardView,
+        private let score: UILabel,
+        private let pieces: Array<PiecePreview>
+    ) {}
 
-    prop hud: GameHUD { get() { boundHud.getOrThrow() } }
+    func previewAt(index: Int64) { pieces[index] }
 
-    specific func showScore(text: String): Unit { hud.showScore(text) }
+    specific func showScore(text: String): Unit { score.text = NSString(text) }
 
-    private HudView(private let boundHud: ?GameHUD) {}
-
-    private specific init() { this(None) }
+    private specific init(source: HudView) {
+        this(source.board, source.score, source.pieces)
+    }
 }
 
 specific class BoardView {
-    specific init(parent: HudView) { this(parent.hud.board) }
+    specific init(parent: HudView) { this(parent.board) }
 
     specific func redraw(): Unit { view.refreshBoard() }
 
@@ -129,7 +131,7 @@ specific class BoardView {
 }
 
 specific class PreviewView {
-    specific init(parent: HudView, index: Int64) { this(parent.hud.previewAt(index)) }
+    specific init(parent: HudView, index: Int64) { this(parent.previewAt(index)) }
 
     specific func show(piece: Preview, label: String): Unit { view.update(piece, label) }
 

@@ -125,7 +125,7 @@ public class TetrisUIView <: UIView {
     private TetrisUIView(frame: CGRect, private let hud!: GameHUD, private let menu!: GameMenu) {
         super(frame)
         state = ViewState(board: hud.board.renderer)
-        display = GameDisplay(HudView.create(hud))
+        display = GameDisplay(hud.hudView)
         backgroundColor = Theme.plum
         addSubview(hud)
         addSubview(menu)

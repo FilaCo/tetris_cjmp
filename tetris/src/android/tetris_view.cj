@@ -32,7 +32,7 @@ public class TetrisView <: FrameLayout & Runnable & View_OnClickListener {
         pause.setTypeface(Typeface.DEFAULT_BOLD)
         pause.setContentDescription(caption(PAUSE_LABEL))
         hud = GameHUD(painter, state, pause, ui)
-        display = GameDisplay(HudView.create(hud))
+        display = GameDisplay(hud.hudView)
         pause.setOnClickListener(this)
         addView(hud.root, -1, -1)
         addView(menuLayer, -1, -1)

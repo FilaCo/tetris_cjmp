@@ -13,7 +13,7 @@ private class GameDisplayTest {
     func boardOnlySkipsPendingHudChanges() {
         // arrange
         let hud = GameHUD()
-        let display = GameDisplay(HudView.create(hud))
+        let display = GameDisplay(hud.hudView)
         let state = ViewState()
         state.scoreChanged = true
         state.scoreText = "120"
@@ -24,16 +24,16 @@ private class GameDisplayTest {
         display.render(ViewChanges(board: true), state)
 
         // assert
-        @Expect(1, hud.redraws)
-        @Expect("", hud.score)
-        @Expect("", hud.captions[0])
+        @Expect(1, hud.updates.redraws)
+        @Expect("", hud.updates.score)
+        @Expect("", hud.updates.captions[0])
     }
 
     @TestCase
     func updatesOnlyChangedWidgets() {
         // arrange
         let hud = GameHUD()
-        let display = GameDisplay(HudView.create(hud))
+        let display = GameDisplay(hud.hudView)
         let state = ViewState()
         state.scoreChanged = true
         state.scoreText = "120"
@@ -44,10 +44,10 @@ private class GameDisplayTest {
         display.render(ViewChanges(hud: true), state)
 
         // assert
-        @Expect(0, hud.redraws)
-        @Expect("120", hud.score)
-        @Expect("", hud.captions[0])
-        @Expect("Piece 2, L", hud.captions[1])
-        @Expect("", hud.captions[2])
+        @Expect(0, hud.updates.redraws)
+        @Expect("120", hud.updates.score)
+        @Expect("", hud.updates.captions[0])
+        @Expect("Piece 2, L", hud.updates.captions[1])
+        @Expect("", hud.updates.captions[2])
     }
 }

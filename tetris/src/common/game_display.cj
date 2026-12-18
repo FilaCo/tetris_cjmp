@@ -9,9 +9,9 @@ common class HudView {
     common func showScore(text: String): Unit
 
     /**
-     * CJMP requires a constructor. Only the platform factory can bind the native HUD.
+     * CJMP requires a common constructor. A private copy keeps native controls out of its signature.
      */
-    private common init()
+    private common init(source: HudView)
 }
 
 common class BoardView {
