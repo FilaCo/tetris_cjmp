@@ -112,6 +112,7 @@ public class TetrisUIView <: UIView {
 
     private let model = GameViewModel(settings: loadControls())
     private let state: ViewState
+    private let display: GameDisplay
     private var timer: ?NSTimer = None
     private var deactivation: ?ObjCId = None
 
@@ -124,6 +125,7 @@ public class TetrisUIView <: UIView {
     private TetrisUIView(frame: CGRect, private let hud!: GameHUD, private let menu!: GameMenu) {
         super(frame)
         state = ViewState(board: hud.board.renderer)
+        display = GameDisplay(UIKitContext(hud))
         backgroundColor = Theme.plum
         addSubview(hud)
         addSubview(menu)
@@ -163,8 +165,7 @@ public class TetrisUIView <: UIView {
 
     private func render(update: ViewUpdate): Unit {
         let changes = state.apply(update, model, cancelStep, startStep)
-        if (changes.board) { hud.board.refreshBoard() }
-        if (changes.hud) { hud.update(state) }
+        display.render(changes, state)
         if (changes.settings) {
             let settings = model.settings
             let defaults = NSUserDefaults.standardUserDefaults

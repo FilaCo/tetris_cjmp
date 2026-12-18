@@ -31,7 +31,8 @@ public class TetrisView <: FrameLayout & Runnable & View_OnClickListener {
         let pause = ui.button("Ⅱ", color(PEACH), None, ID_PAUSE)
         pause.setTypeface(Typeface.DEFAULT_BOLD)
         pause.setContentDescription(caption(PAUSE_LABEL))
-        hud = GameHUD(painter, state, pause, ui)
+        display = GameDisplay(AndroidViewContext(painter, state, pause, ui))
+        hud = display.hud
         pause.setOnClickListener(this)
         addView(hud.root, -1, -1)
         addView(menuLayer, -1, -1)
@@ -137,7 +138,8 @@ public class TetrisView <: FrameLayout & Runnable & View_OnClickListener {
     private let options: SharedPreferences
     private let ui: AndroidControls
     private let menu = GameMenu()
-    private let hud: GameHUD
+    private let hud: HudView
+    private let display: GameDisplay
     private let menuLayer: FrameLayout
     private var title = TitleLayout(0.0, 0.0)
     private let painter: GamePainter
@@ -161,8 +163,7 @@ public class TetrisView <: FrameLayout & Runnable & View_OnClickListener {
             editor.putLong(JString("flickMode"), encodeFlickMode(model.settings.flickMode))
             editor.apply()
         }
-        if (changes.board) { hud.board.invalidate() }
-        if (changes.hud) { hud.update(state) }
+        display.render(changes, state)
         if (changes.menu || changes.settings) { refresh() }
     }
 

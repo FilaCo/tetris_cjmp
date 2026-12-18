@@ -15,3 +15,4 @@ Each record has a title, a date, a status, and three short sections: **Context**
 | 0007 | [Build native bindings from one UI package](0007-ui-source-sets.md) | superseded by 0008 |
 | 0008 | [Build the game and UI in one module](0008-single-module.md) | superseded by 0009 |
 | 0009 | [Test common code without a native product](0009-common-tests.md) | accepted |
+| 0010 | [Compose native views through specific classes](0010-specific-views.md) | proposed |
