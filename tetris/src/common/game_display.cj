@@ -5,11 +5,9 @@ package tetris
 import tetris.game.PREVIEW_COUNT
 import tetris.ui.*
 
-// Each product supplies the native dependencies for one screen.
-interface ViewContext {}
-
 common class HudView {
-    common init(context: ViewContext)
+    // CJMP requires a constructor. Only the platform factory can bind the native HUD.
+    private common init()
     common func showScore(text: String): Unit
 }
 
@@ -28,8 +26,7 @@ class GameDisplay {
     let board: BoardView
     let pieces: Array<PreviewView>
 
-    init(context: ViewContext) {
-        let parent = HudView(context)
+    init(parent: HudView) {
         hud = parent
         board = BoardView(parent)
         pieces = Array(PREVIEW_COUNT) { i => PreviewView(parent, i) }

@@ -10,7 +10,8 @@ import tetris.ui.*
 private class GameDisplayTest {
     @TestCase
     func boardOnlySkipsPendingHudChanges() {
-        let display = GameDisplay(HostContext())
+        let hud = GameHUD()
+        let display = GameDisplay(HudView.create(hud))
         let state = ViewState()
         state.scoreChanged = true
         state.scoreText = "120"
@@ -20,13 +21,14 @@ private class GameDisplayTest {
         display.render(ViewChanges(board: true), state)
 
         @Expect(display.board.redraws, 1)
-        @Expect(display.hud.score, "")
+        @Expect(hud.score, "")
         @Expect(display.pieces[0].caption, "")
     }
 
     @TestCase
     func updatesOnlyChangedWidgets() {
-        let display = GameDisplay(HostContext())
+        let hud = GameHUD()
+        let display = GameDisplay(HudView.create(hud))
         let state = ViewState()
         state.scoreChanged = true
         state.scoreText = "120"
@@ -35,7 +37,7 @@ private class GameDisplayTest {
         display.render(ViewChanges(hud: true), state)
 
         @Expect(display.board.redraws, 0)
-        @Expect(display.hud.score, "120")
+        @Expect(hud.score, "120")
         @Expect(display.pieces[0].caption, "")
         @Expect(display.pieces[1].caption, "Piece 2, L")
         @Expect(display.pieces[2].caption, "")

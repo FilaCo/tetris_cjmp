@@ -3,12 +3,23 @@ package tetris
 
 import tetris.ui.*
 
-class HostContext <: ViewContext {}
+class GameHUD {
+    var score = ""
+}
 
 specific class HudView {
-    var score = ""
-    specific init(context: ViewContext) {}
-    specific func showScore(text: String): Unit { score = text }
+    private var boundHud: ?GameHUD
+    private specific init() { boundHud = None }
+
+    static func create(view: GameHUD): HudView {
+        let adapter = HudView()
+        adapter.boundHud = view
+        adapter
+    }
+
+    prop hud: GameHUD { get() { boundHud.getOrThrow() } }
+
+    specific func showScore(text: String): Unit { hud.score = text }
 }
 
 specific class BoardView {

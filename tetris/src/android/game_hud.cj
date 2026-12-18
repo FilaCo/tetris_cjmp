@@ -46,20 +46,31 @@ struct PreviewSlot {
     PreviewSlot(let view: PiecePreview) {}
 }
 
-class AndroidViewContext <: ViewContext {
-    AndroidViewContext(let painter: GamePainter, let state: ViewState, let pause: Button, let controls: AndroidControls) {}
+specific class HudView {
+    private var boundHud: ?GameHUD
+    private specific init() { boundHud = None }
+
+    static func create(view: GameHUD): HudView {
+        let adapter = HudView()
+        adapter.boundHud = view
+        adapter
+    }
+
+    prop hud: GameHUD { get() { boundHud.getOrThrow() } }
+
+    specific func showScore(text: String): Unit { hud.showScore(text) }
 }
 
 specific class BoardView {
     private let view: GameBoardView
-    specific init(parent: HudView) { view = parent.board }
+    specific init(parent: HudView) { view = parent.hud.board }
     specific func redraw(): Unit { view.invalidate() }
 }
 
 specific class PreviewView {
     private let view: PiecePreview
     specific init(parent: HudView, index: Int64) {
-        view = parent.pieces[index].view
+        view = parent.hud.pieces[index].view
     }
     specific func show(piece: Preview, label: String): Unit {
         view.preview = piece
@@ -68,8 +79,7 @@ specific class PreviewView {
     }
 }
 
-specific class HudView {
-    private let ui: AndroidControls
+class GameHUD {
     let root: FrameLayout
     let board: GameBoardView
     let pause: Button
@@ -80,28 +90,25 @@ specific class HudView {
     private let nextCaption: TextView
     let pieces: Array<PreviewSlot>
 
-    specific init(context: ViewContext) {
-        let android = (context as AndroidViewContext).getOrThrow()
-        let controls = android.controls
+    GameHUD(painter: GamePainter, state: ViewState, pauseButton: Button, private let ui: AndroidControls) {
         layout = GameLayout(0.0, 0.0)
-        ui = controls
         root = FrameLayout(ui.context)
         rim = View(ui.context)
         rim.setBackground(ui.rounded(color(PANEL), Int32(RIM_RADIUS)))
         board = GameBoardView(ui.context)
-        board.painter = android.painter
-        board.board = android.state.board
+        board.painter = painter
+        board.board = state.board
         board.setBackground(ui.rounded(color(FIELD), Int32(FIELD_RADIUS)))
         scoreCaption = hudText(ui, SCORE_LABEL, 14.0, LILAC)
-        score = hudText(ui, android.state.scoreText, 26.0, CREAM)
+        score = hudText(ui, state.scoreText, 26.0, CREAM)
         nextCaption = hudText(ui, NEXT_LABEL, 14.0, LILAC)
         pieces = Array(PREVIEW_COUNT) { _ =>
-            let piece = PiecePreview(controls.context)
-            piece.painter = android.painter
-            piece.setBackground(controls.rounded(color(PANEL), Int32(PREVIEW_RADIUS)))
+            let piece = PiecePreview(ui.context)
+            piece.painter = painter
+            piece.setBackground(ui.rounded(color(PANEL), Int32(PREVIEW_RADIUS)))
             PreviewSlot(piece)
         }
-        pause = android.pause
+        pause = pauseButton
         root.addView(rim)
         root.addView(board)
         root.addView(scoreCaption)
@@ -111,7 +118,7 @@ specific class HudView {
         root.addView(pause)
     }
 
-    specific func showScore(text: String): Unit { score.setText(caption(text)) }
+    func showScore(text: String): Unit { score.setText(caption(text)) }
 
     func resize(w: Int32, h: Int32) {
         let scale = Float64(ui.density)

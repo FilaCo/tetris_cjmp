@@ -101,13 +101,18 @@ class PiecePreview <: UIView {
     private var preview: ?Preview = None
 }
 
-class UIKitContext <: ViewContext {
-    UIKitContext(let hud: GameHUD) {}
-}
-
 specific class HudView {
-    let hud: GameHUD
-    specific init(context: ViewContext) { hud = (context as UIKitContext).getOrThrow().hud }
+    private var boundHud: ?GameHUD
+    private specific init() { boundHud = None }
+
+    static func create(view: GameHUD): HudView {
+        let adapter = HudView()
+        adapter.boundHud = view
+        adapter
+    }
+
+    prop hud: GameHUD { get() { boundHud.getOrThrow() } }
+
     specific func showScore(text: String): Unit { hud.score.text = NSString(text) }
 }
 
