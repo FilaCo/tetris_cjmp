@@ -6,9 +6,12 @@ import tetris.game.PREVIEW_COUNT
 import tetris.ui.*
 
 common class HudView {
-    // CJMP requires a constructor. Only the platform factory can bind the native HUD.
-    private common init()
     common func showScore(text: String): Unit
+
+    /**
+     * CJMP requires a constructor. Only the platform factory can bind the native HUD.
+     */
+    private common init()
 }
 
 common class BoardView {
@@ -22,20 +25,17 @@ common class PreviewView {
 }
 
 class GameDisplay {
-    let hud: HudView
-    let board: BoardView
-    let pieces: Array<PreviewView>
-
-    init(parent: HudView) {
-        hud = parent
-        board = BoardView(parent)
-        pieces = Array(PREVIEW_COUNT) { i => PreviewView(parent, i) }
+    GameDisplay(private let hud: HudView) {
+        board = BoardView(hud)
+        pieces = Array(PREVIEW_COUNT) { i => PreviewView(hud, i) }
     }
 
-    func render(changes: ViewChanges, state: ViewState): Unit {
+    func render(changes: ViewChanges, state: ViewState) {
         if (changes.board) { board.redraw() }
         if (!changes.hud) { return }
+
         if (state.scoreChanged) { hud.showScore(state.scoreText) }
+
         for (i in 0..PREVIEW_COUNT) {
             let piece = state.previews[i]
             if (piece.changed) {
@@ -44,4 +44,7 @@ class GameDisplay {
             }
         }
     }
+
+    private let board: BoardView
+    private let pieces: Array<PreviewView>
 }

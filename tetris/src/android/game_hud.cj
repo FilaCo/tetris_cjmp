@@ -11,19 +11,28 @@ import java.lang.*
  */
 @Java
 public class GameBoardView <: View {
+    /**
+     * Creates the playfield for the game screen.
+     */
     public init(context: ?Context) { super(context) }
 
-    var painter: ?GamePainter = None
-    var board: ?BoardRenderer = None
-
+    /**
+     * Keeps the drawing scale in sync with the playfield.
+     */
     public override func onSizeChanged(w: Int32, h: Int32, oldW: Int32, oldH: Int32): Unit {
         super.onSizeChanged(w, h, oldW, oldH)
         painter?.resizeBoard(w, h)
     }
 
+    /**
+     * Draws the visible board cells.
+     */
     public override func onDraw(target: ?Canvas): Unit {
         painter?.drawBoard(target ?? return, board ?? return, getWidth(), getHeight())
     }
+
+    var painter: ?GamePainter = None
+    var board: ?BoardRenderer = None
 }
 
 /**
@@ -31,26 +40,24 @@ public class GameBoardView <: View {
  */
 @Java
 public class PiecePreview <: View {
+    /**
+     * Creates a preview for one upcoming piece.
+     */
     public init(context: ?Context) { super(context) }
 
-    var painter: ?GamePainter = None
-    var preview: ?Preview = None
-
+    /**
+     * Draws the assigned piece in local coordinates.
+     */
     public override func onDraw(target: ?Canvas): Unit {
         painter?.drawPreview(target ?? return, preview ?? return, getWidth(), getHeight())
     }
-}
 
-// Java views cannot be stored directly in a Cangjie Array.
-struct PreviewSlot {
-    PreviewSlot(let view: PiecePreview) {}
+    var painter: ?GamePainter = None
+    var preview: ?Preview = None
 }
 
 specific class HudView {
-    private var boundHud: ?GameHUD
-    private specific init() { boundHud = None }
-
-    static func create(view: GameHUD): HudView {
+    static func create(view: GameHUD) {
         let adapter = HudView()
         adapter.boundHud = view
         adapter
@@ -59,24 +66,32 @@ specific class HudView {
     prop hud: GameHUD { get() { boundHud.getOrThrow() } }
 
     specific func showScore(text: String): Unit { hud.showScore(text) }
+
+    private var boundHud: ?GameHUD
+
+    private specific init() { boundHud = None }
 }
 
 specific class BoardView {
-    private let view: GameBoardView
     specific init(parent: HudView) { view = parent.hud.board }
+
     specific func redraw(): Unit { view.invalidate() }
+
+    private let view: GameBoardView
 }
 
 specific class PreviewView {
-    private let view: PiecePreview
     specific init(parent: HudView, index: Int64) {
-        view = parent.hud.pieces[index].view
+        view = parent.hud.previewAt(index)
     }
+
     specific func show(piece: Preview, label: String): Unit {
         view.preview = piece
         view.setContentDescription(caption(label))
         view.invalidate()
     }
+
+    private let view: PiecePreview
 }
 
 class GameHUD {
@@ -84,11 +99,6 @@ class GameHUD {
     let board: GameBoardView
     let pause: Button
     var layout: GameLayout
-    private let rim: View
-    private let scoreCaption: TextView
-    private let score: TextView
-    private let nextCaption: TextView
-    let pieces: Array<PreviewSlot>
 
     GameHUD(painter: GamePainter, state: ViewState, pauseButton: Button, private let ui: AndroidControls) {
         layout = GameLayout(0.0, 0.0)
@@ -114,11 +124,15 @@ class GameHUD {
         root.addView(scoreCaption)
         root.addView(score)
         root.addView(nextCaption)
-        for (piece in pieces) { root.addView(piece.view) }
+        for (piece in pieces) {
+            root.addView(piece.view)
+        }
         root.addView(pause)
     }
 
-    func showScore(text: String): Unit { score.setText(caption(text)) }
+    func previewAt(index: Int64) { pieces[index].view }
+
+    func showScore(text: String) { score.setText(caption(text)) }
 
     func resize(w: Int32, h: Int32) {
         let scale = Float64(ui.density)
@@ -128,9 +142,17 @@ class GameHUD {
         place(scoreCaption, layout.scoreCaption)
         place(score, layout.score)
         place(nextCaption, layout.nextCaption)
-        for (i in 0..PREVIEW_COUNT) { place(pieces[i].view, layout.preview(i)) }
+        for (i in 0..PREVIEW_COUNT) {
+            place(pieces[i].view, layout.preview(i))
+        }
         place(pause, layout.pause)
     }
+
+    private let rim: View
+    private let scoreCaption: TextView
+    private let score: TextView
+    private let nextCaption: TextView
+    private let pieces: Array<PreviewSlot>
 
     private func place(child: View, area: BoardRect) {
         let scale = Float64(ui.density)
@@ -140,6 +162,13 @@ class GameHUD {
         params.topMargin = Int32(area.y * scale + 0.5)
         child.setLayoutParams(params)
     }
+}
+
+/**
+ * Java views cannot be stored directly in a Cangjie Array.
+ */
+private struct PreviewSlot {
+    PreviewSlot(let view: PiecePreview) {}
 }
 
 private func hudText(ui: AndroidControls, value: String, size: Float32, rgb: Int64) {

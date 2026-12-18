@@ -53,11 +53,15 @@ class GameHUD <: UIView {
     let board = GameBoardView()
     let pause = GameButton("", Theme.peach)
 
+    func previewAt(index: Int64) { pieces[index] }
+
+    func showScore(text: String) { score.text = NSString(text) }
+
     private let caption = label(SCORE_LABEL, 14.0, color: Theme.lilac)
-    let score = label("0", 28.0)
+    private let score = label("0", 28.0)
     private let next = label(NEXT_LABEL, 14.0, color: Theme.lilac)
     private let rim = UIView()
-    let pieces = Array(PREVIEW_COUNT, { _ => PiecePreview() })
+    private let pieces = Array(PREVIEW_COUNT, { _ => PiecePreview() })
 }
 
 /**
@@ -66,16 +70,8 @@ class GameHUD <: UIView {
 @ObjC
 class PiecePreview <: UIView {
     /**
-     * Centers the current piece in its preview.
+     * Creates the tiles for one upcoming piece.
      */
-    public override func layoutSubviews(): Unit {
-        super.layoutSubviews()
-        let area = BoardRect(0.0, 0.0, bounds.size.width, bounds.size.height)
-        preview?.draw(area) { index, frame =>
-            tiles[index].layer.frame = cgRect(frame)
-        }
-    }
-
     public init() {
         super(CGRect())
         isAccessibilityElement = true
@@ -83,6 +79,17 @@ class PiecePreview <: UIView {
         for (tile in tiles) {
             tile.hidden = true
             addSubview(tile)
+        }
+    }
+
+    /**
+     * Centers the current piece in its preview.
+     */
+    public override func layoutSubviews(): Unit {
+        super.layoutSubviews()
+        let area = BoardRect(0.0, 0.0, bounds.size.width, bounds.size.height)
+        preview?.draw(area) { index, frame =>
+            tiles[index].layer.frame = cgRect(frame)
         }
     }
 
@@ -102,10 +109,7 @@ class PiecePreview <: UIView {
 }
 
 specific class HudView {
-    private var boundHud: ?GameHUD
-    private specific init() { boundHud = None }
-
-    static func create(view: GameHUD): HudView {
+    static func create(view: GameHUD) {
         let adapter = HudView()
         adapter.boundHud = view
         adapter
@@ -113,17 +117,25 @@ specific class HudView {
 
     prop hud: GameHUD { get() { boundHud.getOrThrow() } }
 
-    specific func showScore(text: String): Unit { hud.score.text = NSString(text) }
+    specific func showScore(text: String): Unit { hud.showScore(text) }
+
+    private var boundHud: ?GameHUD
+
+    private specific init() { boundHud = None }
 }
 
 specific class BoardView {
-    private let view: GameBoardView
     specific init(parent: HudView) { view = parent.hud.board }
+
     specific func redraw(): Unit { view.refreshBoard() }
+
+    private let view: GameBoardView
 }
 
 specific class PreviewView {
-    private let view: PiecePreview
-    specific init(parent: HudView, index: Int64) { view = parent.hud.pieces[index] }
+    specific init(parent: HudView, index: Int64) { view = parent.hud.previewAt(index) }
+
     specific func show(piece: Preview, label: String): Unit { view.update(piece, label) }
+
+    private let view: PiecePreview
 }

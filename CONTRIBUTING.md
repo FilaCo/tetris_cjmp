@@ -12,7 +12,7 @@ Add unit tests for shared game logic and platform bindings. See the [testing con
 
 With the Cangjie SDK active, run `cjpm test` from the repository root. The workspace [build script](build.cj) generates the module manifest before testing. Edit the [template](tetris/cjpm.toml.in) to change it.
 
-Host tests compile only [common](tetris/src/common/), including the drawing tests with recording callbacks. Run `cd androidApp && ./gradlew :app:connectedDebugAndroidTest` with an arm64 device or emulator to exercise the exported Java view.
+Host tests compile [common](tetris/src/common/) with [host adapters](tetris/src/host/) that record display updates. Edit tests in `src/common/` because the build hook regenerates the copies in `tetris/target/host/`. Run `cd androidApp && ./gradlew :app:connectedDebugAndroidTest` with an arm64 device or emulator to exercise the exported Java view.
 
 Run `cjpm bench --filter 'BoardDrawingBench.*'` to measure shared drawing with a full board and a single-cell clip. The callbacks count drawing requests. The timings exclude UIKit, Android Canvas and native interop. Run benchmarks and mobile builds sequentially because they share the generated manifest.
 
