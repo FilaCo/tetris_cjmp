@@ -14,7 +14,7 @@ private const MILLIS_PER_SECOND = 1000.0
  * Connects Android widgets, input and timer callbacks to the shared screen model.
  */
 @Java
-public class GameView <: FrameLayout & Runnable & View_OnClickListener {
+public class TetrisView <: FrameLayout & Runnable & View_OnClickListener {
     /**
      * Loads the gesture settings and native resources for this view.
      */
@@ -136,7 +136,7 @@ public class GameView <: FrameLayout & Runnable & View_OnClickListener {
 
     private let options: SharedPreferences
     private let ui: AndroidControls
-    private let menu = AndroidMenu()
+    private let menu = GameMenu()
     private let hud: GameHUD
     private let menuLayer: FrameLayout
     private var title = TitleLayout(0.0, 0.0)

@@ -30,7 +30,7 @@ public class GameBoardView <: View {
  * Each preview draws its four tiles in local coordinates.
  */
 @Java
-public class PiecePreviewView <: View {
+public class PiecePreview <: View {
     public init(context: ?Context) { super(context) }
 
     var painter: ?GamePainter = None
@@ -43,7 +43,7 @@ public class PiecePreviewView <: View {
 
 // Java views cannot be stored directly in a Cangjie Array.
 private struct PreviewSlot {
-    PreviewSlot(let view: PiecePreviewView) {}
+    PreviewSlot(let view: PiecePreview) {}
 
     func update(preview: Preview, position: Int64) {
         if (!preview.changed) { return }
@@ -76,7 +76,7 @@ class GameHUD {
         score = hudText(ui, state.scoreText, 26.0, CREAM)
         nextCaption = hudText(ui, NEXT_LABEL, 14.0, LILAC)
         pieces = Array(PREVIEW_COUNT) { i =>
-            let piece = PiecePreviewView(ui.context)
+            let piece = PiecePreview(ui.context)
             piece.painter = painter
             piece.preview = state.previews[i]
             piece.setBackground(ui.rounded(color(PANEL), Int32(PREVIEW_RADIUS)))

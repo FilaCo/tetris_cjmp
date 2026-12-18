@@ -10,14 +10,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
-import tetris.GameView
+import tetris.TetrisView
 
 internal class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val transparent = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
         enableEdgeToEdge(transparent, transparent)
-        val game = GameView(this)
+        val game = TetrisView(this)
         onBackPressedDispatcher.addCallback(this) {
             if (!game.handleBack()) {
                 isEnabled = false
