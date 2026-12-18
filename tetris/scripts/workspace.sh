@@ -22,7 +22,13 @@ case "$target" in
             options+=" target/objc/libstd.$package.bc"
         done
         ;;
-    '') platform=host ;;
+    '')
+        platform=host
+        # With full LTO, static Linux products are bitcode that GNU ld cannot link.
+        if [[ $(uname -s) == Linux ]]; then
+            format=dynamic
+        fi
+        ;;
     *) echo "Unsupported target $target" >&2; exit 1 ;;
 esac
 

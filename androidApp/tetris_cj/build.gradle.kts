@@ -46,10 +46,12 @@ internal abstract class BuildCangjie : Exec() {
         val inheritedPath = environment["PATH"]?.toString().orEmpty()
 
         environment("TETRIS_JAVA_INTEROP_OUTPUT_DIR", dir.absolutePath)
+        environment("TETRIS_NDK_BIN", llvmNdk.resolve("bin").absolutePath)
         environment(
             "PATH",
             listOf(File(cangjieHome.get(), "bin").absolutePath, File(System.getProperty("java.home"), "bin").absolutePath,
-                llvmNdk.resolve("bin").absolutePath, inheritedPath)
+                // CJPM needs the host ld for its build script before targeting Android.
+                inheritedPath, llvmNdk.resolve("bin").absolutePath)
                 .filter { it.isNotEmpty() }
                 .joinToString(File.pathSeparator),
         )
