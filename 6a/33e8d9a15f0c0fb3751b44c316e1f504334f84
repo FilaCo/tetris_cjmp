@@ -1,0 +1,33 @@
+androidApp/app/src/androidTest/java/dev/filaco/tetris/TetrisViewTest.kt
+  s_85af40aa56c3be::t_3253560d53176f 1-154
+androidApp/app/src/main/java/dev/filaco/tetris/MainActivity.kt
+  s_85af40aa56c3be::t_3253560d53176f 13,20
+docs/architecture.md
+  s_85af40aa56c3be::t_3253560d53176f 28,40-41
+README.md
+  s_85af40aa56c3be::t_3253560d53176f 11
+docs/adr/0003-self-contained-game-view.md
+  s_85af40aa56c3be::t_10040ec46b9f06 17
+tetris/src/android/game_hud.cj
+  s_85af40aa56c3be::t_6cc400c7e59b67 33,46,79
+tetris/src/android/game_menu.cj
+  s_85af40aa56c3be::t_129c468646138d 10
+tetris/src/android/tetris_view.cj
+  s_85af40aa56c3be::t_13db8e3b1d54fc 17,139
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6a33e8d9a15f0c0fb3751b44c316e1f504334f84",
+  "prompts": {},
+  "sessions": {
+    "s_85af40aa56c3be": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2894d-4aab-75f2-be66-3d33aef6c6fd",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Dmitrii Chizha <chizha.dmitrii@huawei.com>"
+    }
+  }
+}
