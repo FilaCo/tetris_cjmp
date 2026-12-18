@@ -1,0 +1,31 @@
+tetris/scripts/android-bindings.sh
+  s_a6ec3c1a165c8a::t_d6d7952a676f26 19
+tetris/scripts/workspace.sh
+  s_a6ec3c1a165c8a::t_d6d7952a676f26 25-31
+CONTRIBUTING.md
+  s_a6ec3c1a165c8a::t_f11e59c4d09c15 21-33
+cjpm.toml
+  s_a6ec3c1a165c8a::t_f5e0fb94ef78ee 36,41
+  s_a6ec3c1a165c8a::t_e0d36beac04ce0 37-40,42-43
+tetris/scripts/android-build.sh
+  s_a6ec3c1a165c8a::t_c384a605a1bd3b 8-12
+androidApp/tetris_cj/build.gradle.kts
+  s_a6ec3c1a165c8a::t_d6d7952a676f26 49
+  s_a6ec3c1a165c8a::t_ce81d6738252e6 53-54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8fc1cbfb06cdf70d005e8ed16661da1e6b5a7c8a",
+  "prompts": {},
+  "sessions": {
+    "s_a6ec3c1a165c8a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2893b-114f-76b0-82e5-6e96909aaac6",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Dmitrii Chizha <chizha.dmitrii@huawei.com>"
+    }
+  }
+}
